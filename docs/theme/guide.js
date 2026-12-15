@@ -196,3 +196,53 @@ if (movie) {
     heading.replaceChildren(link)
   }
 }
+
+const pipeline = byId('pipeline')
+if (pipeline) {
+  // The second reviewer slot opens only after the first review has finished.
+  // A dependency keeps job B off the worker until A is accepted.
+  function compareJobs() {
+    const coding = 6
+    const review = Number(byId('review-minutes').value)
+    const dependent = byId('needs-first').checked
+    const canOverlap = byId('overlap').checked && !dependent
+    const firstDone = coding + review
+    const secondStart = canOverlap ? coding : firstDone
+    const nextReview = Math.max(firstDone, secondStart + coding)
+    const finish = nextReview + review
+    const serial = 2 * firstDone
+    const slots = [
+      [
+        [0, coding],
+        [secondStart, secondStart + coding],
+      ],
+      [
+        [coding, firstDone],
+        [nextReview, finish],
+      ],
+    ]
+    // Keep a fixed time scale for the two schedules so saved time stays visible.
+    const x = (minute) => (minute * 480) / serial
+    for (const [i, lane] of pipeline.querySelectorAll('.lane').entries()) {
+      const windows = slots[i]
+      const ranges = []
+      for (const [j, rect] of lane.querySelectorAll('rect').entries()) {
+        const [start, end] = windows[j]
+        rect.setAttribute('x', x(start) + 1)
+        rect.setAttribute('width', x(end - start) - 2)
+        rect.nextElementSibling.setAttribute('x', x((start + end) / 2))
+        ranges.push(`${rect.dataset.job} ${start}–${end} min`)
+      }
+      byId(`lane-${i}`).textContent = ranges.join(' / ')
+    }
+    const reason = dependent
+      ? 'Job B has to wait for A to pass review.'
+      : canOverlap
+        ? `Overlapping work saves ${serial - finish} minutes here.`
+        : 'The worker waits for review between jobs.'
+    byId('elapsed').textContent = `Both jobs finish in ${finish} minutes. ${reason}`
+  }
+  pipeline.addEventListener('change', compareJobs)
+  compareJobs()
+  pipeline.hidden = false
+}

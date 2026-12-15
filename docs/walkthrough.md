@@ -1,103 +1,103 @@
 # The Night Shift
 
-A stationery shop needs a working checkout by morning. The first attempt produces two logo designs and a basket that still loses items. Rewind the clock to see how Ratchet handles the same assignment across several agent sessions.
+You run an online stationery shop. A customer puts three notebooks in her basket. She refreshes the page and two of them disappear. How do you get that fixed while you’re away, and how will you know it worked?
 
-[Download the video](assets/ratchet.mp4) · [English captions](assets/ratchet.vtt) · [Try the local demo](index.md#try-it-locally)
+[Download the film](assets/ratchet.mp4) · [English captions](assets/ratchet.vtt) · [Run the local demo](index.md#try-it-locally)
 
-The film lasts 4 minutes 21 seconds and uses a synthetic voice. The overnight shift is an illustration. The last section shows the actual [operator workspace](workspace.md) with the scripted Basket demo. It uses a shorter queue so you can try the controls in a few minutes.
+This three-minute film uses an AI-generated voice. The overnight story is fictional. At 2:36 you’ll see the real [operator workspace](workspace.md) running the scripted demo.
 
 ## What to look for
 
-At **1:52**, watch what passes between workers. The second worker gets a specific clue about where to look. The first worker’s entire conversation would be a poor substitute for that clue.
+**0:38** You can run a worker on your own hardware and use a frontier model to plan the job or coach a retry. [Choose your runners](agents.md#assign-runners) according to what each model does well.
 
-At **2:55**, follow the yellow parcel. The owner has to decide whether to charge for delivery. The purple parcel can go through because adding up the price of the goods doesn’t require a delivery policy.
+**1:23** The coach finds an important detail in the first worker’s log. The correct number was already on disk. The next worker knows where to look.
 
-At **3:48**, look for **Guide worker** and **Edit**. A note can influence a running attempt if the runner supports it. A saved edit changes a waiting task. You can try either one without giving the agent permission to release anything.
+**1:52** The local worker starts another job while a separate model reviews the basket fix. [Try different review times](long-runs.md#one-local-worker-and-a-separate-reviewer) and see what happens if the second job depends on the first.
 
-[Choose the agents for a project](agents.md) or [rehearse an unattended run](long-runs.md).
+**2:05** The yellow parcel waits for your decision about delivery. The subtotal can move ahead because it doesn’t depend on that decision.
 
 ## Transcript
 
-**00:00 Closing time**
+**00:00 The customer’s basket**
 
-It’s six. You’ve got your coat on. You ask your coding agent to finish up the checkout for your stationery shop. “Keep going till morning.”
+You run an online stationery shop. A customer adds three notebooks to her basket. She refreshes the page, and two of them disappear. You ask your coding agent to fix it overnight.
 
-**00:09 Two logos and a broken basket**
+**00:11 What happened overnight?**
 
-By morning, you’ve got two new logos. The agent says the basket is fixed and all the tests passed. You refresh the page. Your three notebooks turn into one.
+By morning you’ve got two new logos, a message saying all the tests passed, and, yep, still just one notebook.
 
-**00:19 Where the night went**
+**00:18 When an agent drifts**
 
-How did we spend a whole night on that? An agent can drift into busywork, or even tell you it ran a test that it never touched. Who’s keeping track of the job once you’ve gone home?
+Leave an agent running long enough and it can drift into busywork, or even claim it ran a test it never touched.
 
-**00:30 Running the night shift**
+**00:25 The night shift**
 
-Ratchet manages long-running coding projects across many short agent sessions. Let’s rewind to six and put Ratchet in charge of the night shift.
+Ratchet keeps a long coding project on track, even when the agents change. Let’s give that same shop a night shift.
 
-**00:40 What to put in the brief**
+**00:32 Setting the goal**
 
-Picture the project as an assembly line on the shop floor. Before you head out, write down what customers need to do. Keep the basket on refresh. Show the right subtotal. Payments can wait.
+Before you leave, you decide what matters. Keep the quantities, get the subtotal right, and leave payments alone.
 
-**00:52 Choosing agents**
+**00:38 Local and frontier models**
 
-You get to pick the crew. A role is a job description. The runner is how Ratchet starts the agent you chose for it. A small local model might handle everyday changes just fine. You can bring in a stronger model for a tricky retry, and a different one to review the result.
+You choose the models. Run the worker on your own hardware. Bring in a frontier model to plan the work or coach a tricky retry. A different model can review the result.
 
-**01:09 The planner’s ticket**
+**00:49 The planner’s ticket**
 
-The planner writes a ticket for each job. Take the basket. The ticket names the files the worker can change and the test its fix has to pass. That rules out another crack at the logo.
+The planner writes a ticket. It names the files the worker can edit and the check the fix has to pass. So much for that new logo.
 
-**01:21 One supervisor cycle**
+**00:58 A supervisor cycle**
 
-Every few minutes, a timer starts a round of work called a tick. The supervisor reads the project records and picks the next job that fits within the limits you set.
+Every few minutes, a timer starts a round of work called a tick. Ratchet checks the budget and picks a job that’s ready.
 
-**01:31 Reproducing the bug**
+**01:06 Reproducing the bug**
 
-Put three notebooks in the basket. Now refresh the page. We’ve lost two notebooks. That’s the first result we need. It tells us our test can catch the bug.
+Before anyone changes the code, Ratchet tries the customer’s exact steps. Three notebooks go in. Only one comes back. Now we know the test works.
 
-**01:41 The first worker**
+**01:15 The first attempt**
 
-The runner starts the first worker on a separate copy of the code. It keeps trying to fix the save button. When the same error keeps coming back, the supervisor can stop the attempt.
+A worker tries fixing the save button in a separate copy of the code. When the same error keeps coming back, Ratchet stops the attempt.
 
-**01:52 A clue for the next attempt**
+**01:23 A coach and a fresh worker**
 
-The worker’s gone. Its error log is still here. A coach reads the log and spots something. The shop saved all three notebooks. Maybe the trouble starts when the basket loads. That clue goes into the next brief. Another worker can try it while you’re still asleep.
+The coach spots something in the log. The shop actually saved all three. What happens when the page reads them back? That clue goes to the next worker.
 
-**02:07 Independent verification**
+**01:32 Independent verification**
 
-This time, three go in and three come back. Ratchet runs the protected check on the worker’s changes. A verifier gets a fresh look at the code, without the worker’s explanation. What if we buy a pen as well?
+This time, all three stay put. Ratchet runs the protected checks, and a verifier tries to break the fix. What if we add a pen?
 
-**02:21 What earns a place on integration**
+**01:40 The integration branch**
 
-A failing test keeps the change out. If the test times out, we still don’t know whether the fix works. Once the required checks pass, Ratchet can add the fix to a separate integration branch. Now there’s a record of which code passed and what actually ran. The next worker starts with the basket fix already in place.
+A failed test keeps the change out. A timeout means we still don’t know. Once the checks pass, Ratchet adds the fix to a separate integration branch. That’s where the next worker starts.
 
-**02:40 Three worker profiles**
+**01:52 Keeping the local rig busy**
 
-What counts as proof depends on the job. A builder gets the basket working. A refactorer takes the duplication out without changing what customers see. A test steward has to show that the new test catches a mistake we planted on purpose.
+Say that review takes ten minutes. With pipelining on, your local rig can start another independent job while the reviewer works. You can also reserve some of your daily frontier calls for coaching and review.
 
-**02:55 A question that can wait**
+**02:05 A decision that can wait**
 
-At one in the morning, somebody has to decide what to charge for delivery. That’s your call, so delivery waits. In the meantime, the shop can still add up the price of the notebooks. If the test system itself breaks, though, the supervisor may have to stop the line.
+At one in the morning, the team needs your delivery policy. You’re asleep. Delivery waits, but the subtotal moves ahead. A broken test system could stop the whole line.
 
-**03:11 The manager and the auditor**
+**02:17 Manager and auditor**
 
-A manager checks in on the run. Is the queue getting thin? It can ask the planner for more work, or move the subtotal up the list. The auditor goes back to your original brief. We checked the number of notebooks. Did anybody check the price after a reload? That’s a job worth adding.
+A manager can reorder the queue, or ask for more work. An auditor goes back to the goal. Did we check the price after a reload?
 
-**03:28 The morning report**
+**02:25 The morning report**
 
-By breakfast, two changes are ready for review and you owe the team an answer. You can trace the basket fix back to that first error and see what’s still waiting.
+By breakfast, two changes are ready for review. One question needs your answer.
 
-**03:38 Changing the plan**
+**02:31 Changing the brief**
 
-You decide the shop will open with free pickup only. Write it down so whoever works on checkout knows to leave out shipping. You can update the plan and keep the work that already passed.
+Free pickup only. Record that decision and it goes into the next brief.
 
-**03:48 Inside the real demo**
+**02:36 The operator workspace**
 
-Let’s look at Ratchet’s own demo. Here’s the job in progress, the last result, and what’s coming up. You can send a note to a worker or edit a job that hasn’t started yet. If you need time to read the changes, pause new work.
+Here’s Ratchet’s own demo. You can see what’s running and what passed, send a note to a worker, edit the next job, or pause new work.
 
-**04:03 Reviewing the release**
+**02:45 Before you merge**
 
-Before you merge, read the diff and make sure the full suite passed on the version you’re looking at. You decide what goes into main.
+Before you merge, read the diff and check the full test results. You decide what goes into main.
 
-**04:10 Try it locally**
+**02:52 Try the demo**
 
-To try it, run the local demo. It uses a script in place of a model, so you won’t need an account. See what happens when you change the next job.
+Try the local demo. There’s no account to set up. See if you can change the next job before the worker gets to it.

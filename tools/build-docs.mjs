@@ -1,5 +1,6 @@
 /** Build the handbook as plain HTML. Only the chapters and assets named here
  * are published. Private working notes beside the checkout never become pages. */
+import { createHash } from 'node:crypto'
 import {
   copyFileSync,
   existsSync,
@@ -63,7 +64,8 @@ function chapter(file) {
     if (!id || ids.has(id)) throw Error(`${file} has a duplicate heading ${id}`)
     ids.add(id)
     if (depth === 2) toc.push({ id, label: text.replaceAll('`', '') })
-    return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>`
+    const extra = file === 'long-runs' && id === 'how-to-enable-overlap' ? pipelineExample() : ''
+    return `${extra}<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>`
   }
   renderer.link = function (token) {
     return Renderer.prototype.link.call(this, { ...token, href: checkedHref(token.href, file) })
@@ -114,6 +116,37 @@ function video() {
  <a href="assets/ratchet.mp4">Download the video</a></video>
  <figcaption class="seek" hidden><label for="scene">Jump to a scene</label>
  <select id="scene">${options.join('')}</select><button id="play" type="button">Play scene</button></figcaption></figure>`
+}
+
+// Leave the worked example intact for Markdown readers and without JavaScript.
+function pipelineExample() {
+  const lanes = ['Local worker', 'Remote reviewer'].map(
+    (label, i) =>
+      `<div class="lane">
+      <div>${label}</div>
+      <svg aria-hidden="true" viewBox="0 0 480 46">
+       ${['A', 'B'].map((name) => `<rect data-job="${name}" y="2" rx="4" height="42"/><text text-anchor="middle" y="32">${name}</text>`).join('')}
+      </svg>
+      <div class="lane-times" id="lane-${i}"></div>
+    </div>`,
+  )
+  return `<section id="pipeline" aria-label="Compare two job schedules" hidden>
+    <div class="clock-setting">
+      <label for="review-minutes">Review time per job</label>
+      <select id="review-minutes">
+       <option value="2">2 min</option>
+       <option value="6">6 min</option>
+       <option value="10" selected>10 min</option>
+       <option value="15">15 min</option>
+      </select>
+    </div>
+    <label class="choice"><input type="checkbox" id="overlap" checked> Enable pipelining</label>
+    <label class="choice"><input type="checkbox" id="needs-first"> Job B needs the fix in job A</label>
+    <p class="key">A fixes the basket. B calculates the subtotal. Each needs six minutes of coding.</p>
+    ${lanes.join('')}
+    <p id="elapsed" role="status" aria-atomic="true"></p>
+    <p class="small">Example timings. Changing these controls leaves your project alone.</p>
+  </section>`
 }
 
 function interactive() {
@@ -182,6 +215,24 @@ mkdirSync(join(site, 'assets'), { recursive: true })
 for (const f of assets) copyFileSync(join(source, 'assets', f), join(site, 'assets', f))
 for (const f of branding) copyFileSync(join(root, 'packages/web/public', f), join(site, 'assets', f))
 for (const f of ['style.css', 'guide.js']) copyFileSync(join(source, 'theme', f), join(site, f))
-for (const [i, p] of pages.entries()) writeFileSync(join(site, `${p.file}.html`), rendered[i])
+// Stable file names keep direct links working. A returning viewer should
+// never get new captions with a cached cut of the film.
+const revisions = new Map()
+function stampAsset(_tag, attr, file) {
+  if (!revisions.has(file)) {
+    revisions.set(
+      file,
+      createHash('sha256')
+        .update(readFileSync(join(site, file)))
+        .digest('hex')
+        .slice(0, 12),
+    )
+  }
+  return `${attr}="${file}?v=${revisions.get(file)}"`
+}
+for (const [i, p] of pages.entries()) {
+  const html = rendered[i].replace(/(src|poster|href)="(assets\/[\w.-]+|guide\.js|style\.css)"/g, stampAsset)
+  writeFileSync(join(site, `${p.file}.html`), html)
+}
 writeFileSync(join(site, '.nojekyll'), '')
 console.log(`Built ${pages.length} chapters and verified ${refs.length} handbook links in dist/docs`)

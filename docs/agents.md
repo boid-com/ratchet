@@ -66,7 +66,7 @@ Suppose you’ve defined four runners. The following excerpt illustrates how you
 ```
 
 - **local** handles the first attempts. The ordered worker array is a retry ladder. A task can move up a tier under the retry policy. The two entries don’t put two workers on every task.
-- **specialist** helps plan and diagnose work. It can take a difficult retry itself.
+- **specialist** could be a frontier model you call for planning and coaching. Here it can also take a difficult retry. Leave it out of the worker array if you want to keep all coding attempts local.
 - **reviewer** runs a fresh review. Make its model independent of both worker tiers. A different alias can still start the same underlying model.
 - **lead** must be a runner marked `frontier: true`. Set its budget deliberately. Even a manager review that requests no changes consumes a call.
 
@@ -81,7 +81,15 @@ ratchet config show manager
 ratchet config show budget
 ```
 
-See [the configuration source](../vendor/dsh-plugins/ratchet/src/config.mjs), [worker retry decisions](../vendor/dsh-plugins/ratchet/src/task-outcomes.mjs) and [reviewer selection](../vendor/dsh-plugins/ratchet/src/review-selection.mjs). Configured fallbacks for unavailable providers solve a different problem from retrying a failed task on a stronger tier.
+See [the configuration source](../vendor/dsh-plugins/ratchet/src/config.mjs), [worker retry decisions](../vendor/dsh-plugins/ratchet/src/task-outcomes.mjs) and [reviewer selection](../vendor/dsh-plugins/ratchet/src/review-selection.mjs).
+
+## When two names share a machine
+
+Say you have one GPU and two local runner aliases for the same model server. Calling them `quick` and `careful` doesn’t give you two GPUs. Start with one worker slot. If you add more slots, a shared `capacityKey` lets the supervisor account for worker aliases drawing on the same capacity. Across projects, check the host execution pool too.
+
+A provider fallback deals with an unavailable runner. A retry tier changes who gets the next attempt after a task fails. Neither setting automatically chooses the cheapest capable model for you.
+
+If your machine spends most of the night waiting for a remote reviewer, [compare the timelines](long-runs.md#one-local-worker-and-a-separate-reviewer) before adding another GPU.
 
 ## Pick a runner
 

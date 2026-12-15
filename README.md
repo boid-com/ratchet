@@ -8,7 +8,7 @@ On [Ratchet’s first overnight run](vendor/dsh-plugins/ratchet/docs/DESIGN.md#1
 
 That experience shaped a simple rule. If the agent needs you to set a delivery fee, let delivery wait. It can still fix the shopping basket.
 
-[![Play The Night Shift, a four-minute film about one shop, six agent roles and a question that can wait until morning.](docs/assets/watch.webp)](https://boid-com.github.io/ratchet/walkthrough.html)
+[![Play The Night Shift, a three-minute film about one shop, six agent roles and a question that can wait until morning.](docs/assets/watch.webp)](https://boid-com.github.io/ratchet/walkthrough.html)
 
 [Run the interactive night shift](https://boid-com.github.io/ratchet/) · [Read the handbook](https://boid-com.github.io/ratchet/long-runs.html) · [Transcript](docs/walkthrough.md#transcript) · [MP4](https://boid-com.github.io/ratchet/assets/ratchet.mp4) · [Captions](docs/assets/ratchet.vtt)
 
@@ -98,6 +98,14 @@ A worker’s [task profile](docs/checks.md#different-jobs-need-different-proof) 
 A task can exhaust its retries without blocking unrelated work. A broken regression baseline can prevent new attempts across the project. An integrity failure can halt it. With no eligible work, the supervisor can sit idle. [Diagnose a quiet run](docs/long-runs.md#when-the-queue-goes-quiet) before increasing a limit.
 
 </details>
+
+## Put your local rig to work during review
+
+Suppose a local coding model finishes the basket fix in six minutes. A separate reviewer needs ten minutes to check it. Does your workstation really have to wait?
+
+With [pipelining](https://boid-com.github.io/ratchet/long-runs.html#one-local-worker-and-a-separate-reviewer) enabled, the local worker slot can take the subtotal job while the first change is under review. One model on your hardware can do both coding jobs, one at a time. If the second job needs the first fix, it waits for that fix to land.
+
+A practical starting point is to use your own hardware for most edits and call a frontier model for planning or coaching. You choose the [worker tiers and review model](docs/agents.md#assign-runners). You can also [reserve part of the daily budget](docs/long-runs.md#how-much-can-it-spend) so retries don’t spend the last call you needed to review a change.
 
 ## Pick up where you left off
 

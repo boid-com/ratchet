@@ -8,13 +8,13 @@ Three $4 notebooks should still be in the basket after a reload, and the subtota
 
 A worker gets stuck changing the save button. The error log gives the next worker a clue. The saved count is correct, but the shop reads it back as one. After Ratchet checks the fix, the next job can build on it. By morning you can inspect two changes and decide what to do about delivery.
 
-[Watch The Night Shift](walkthrough.md) to see the whole example in four minutes, or read [Running a project overnight](long-runs.md) for the setup.
+[Watch The Night Shift](walkthrough.md) to see the whole example in three minutes, or read [Running a project overnight](long-runs.md) for the setup.
 
 ## Why the supervisor matters
 
 Ask a model to “keep going” and it can spend hours on unrelated cleanup. It might tell you it ran a test you can’t find. Ratchet keeps the goal, task limits and check results outside the conversation. That gives each new worker a starting point and gives you a way to challenge its report.
 
-You choose which agents do the work. A local worker might fix the basket. A separate verifier might try buying two different items. The [six roles](agents.md) explain what each can do. Ratchet applies the rules you configured, so a missing or weak check can still let a mistake through.
+You choose the model for each job. A worker on your own hardware might fix the basket. A separate verifier might try buying two different items. [See what each role does](agents.md) or [try overlapping work and review](long-runs.md#one-local-worker-and-a-separate-reviewer). Ratchet applies the rules you configured, so a missing or weak check can still let a mistake through.
 
 ## Try it locally
 

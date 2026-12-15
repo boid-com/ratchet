@@ -66,7 +66,42 @@ Set an attempt duration, retry policy and a limit on work per tick. Review the w
 
 Runners marked `frontier` use Ratchet’s frontier accounting. Inspect the daily call and cost limits, assumptions and reserved capacity, including manager reviews. Treat estimates as planning aids. Your provider controls the bill, so use provider limits where available. Local work also uses compute and storage.
 
-Start with a single worker. Overlap work only when you understand which paths can change together and how much capacity the host has. If verification is slow, investigate the time spent in review before adding another worker. The [flow specification](../vendor/dsh-plugins/ratchet/docs/FLOW.md) describes scheduling and capacity.
+For example, if the daily limit is ten frontier calls and you reserve three, the planner, auditor and any frontier workers share access to the first seven. The coach, verifier and manager can also use the reserve. Those three calls are a shared allowance, not one guaranteed call per role. A cost limit can bind sooner. See [the budget rules](../vendor/dsh-plugins/ratchet/src/budget.mjs).
+
+## One local worker and a separate reviewer
+
+Imagine two independent jobs. Each takes six minutes to code on your workstation and ten minutes to review on a separate model. The reviewer handles one change at a time.
+
+| Time | Local worker | Reviewer |
+| --- | --- | --- |
+| 0–6 min | Fix the basket | Waiting for the first change |
+| 6–12 min | Work on subtotal | Review the basket |
+| 12–16 min | Available for another job | Finish reviewing the basket |
+| 16–26 min | Available | Review the subtotal |
+
+Working strictly in sequence would take 32 minutes. Overlap saves six minutes in this example. The review queue still limits throughput. These are illustrative times, excluding setup, checks, retries and integration.
+
+### How to enable overlap
+
+First check that the tasks can run independently. If the subtotal job needs the new basket code, record that dependency. It should wait. Keep the default sequential behavior until you trust the setup and know how much memory the commands use.
+
+For a project you intend to change, the following example allows **one coding worker** and up to **two attempts in progress**, including a change that’s being checked. Run it in the managed repository using the [CLI setup](first-project.md#choose-a-checkout).
+
+```bash
+ratchet config show parallel
+ratchet config set parallel.max 1
+ratchet config set parallel.inFlight 2
+ratchet config set parallel.pipeline true
+ratchet config show parallel
+```
+
+The next attempt can start as soon as the worker slot is free and the other limits allow it. Integration still advances one change at a time. If the base changes during review, Ratchet may have to replay the patch and run checks again. Use `parallel.serializePaths` for shared files that repeatedly cause conflicts. You can return to sequential dispatch with `ratchet config set parallel.pipeline false`.
+
+### Where the idle time goes
+
+Look at `ratchet flow --since 90m` and the ready queue. If there’s nothing eligible, check dependencies and approvals. When automatic planning is configured, `plan.readyTarget` can ask for proposals before the queue empties. More proposals won’t help if every job is waiting on the same decision.
+
+If the reviewer and worker both need the same GPU, overlapping their requests can slow them down. Compare accepted work per hour and the number of retries. Ratchet’s `localBusy` estimate measures worker time adjusted for tool waits. To see actual GPU use, check your hardware or model server. See [the scheduling rules](../vendor/dsh-plugins/ratchet/docs/DESIGN.md#64-pipeline-keeping-the-local-model-busy) and [the flow specification](../vendor/dsh-plugins/ratchet/docs/FLOW.md).
 
 ## When the queue goes quiet
 

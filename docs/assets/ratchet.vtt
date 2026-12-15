@@ -1,385 +1,256 @@
 WEBVTT
 
-00:00:00.470 --> 00:00:02.299 line:3%
-It’s six. You’ve got your coat on.
+00:00:00.308 --> 00:00:02.875 line:3%
+You run an online stationery shop.
 
-00:00:02.549 --> 00:00:04.137 line:3%
-You ask your coding agent to finish up
+00:00:02.875 --> 00:00:05.474 line:3%
+A customer adds three notebooks to her basket.
 
-00:00:04.137 --> 00:00:06.663 line:3%
-the checkout for your stationery shop.
+00:00:05.474 --> 00:00:06.838 line:3%
+She refreshes the page,
 
-00:00:06.913 --> 00:00:08.318 line:3%
-“Keep going till morning.”
+00:00:06.838 --> 00:00:08.575 line:3%
+and two of them disappear.
 
-00:00:09.243 --> 00:00:11.372 line:3%
-By morning, you’ve got two new logos.
+00:00:08.575 --> 00:00:10.793 line:3%
+You ask your coding agent to fix it overnight.
 
-00:00:11.622 --> 00:00:13.512 line:3%
-The agent says the basket is fixed
+00:00:11.386 --> 00:00:13.484 line:3%
+By morning you’ve got two new logos,
 
-00:00:13.512 --> 00:00:14.967 line:3%
-and all the tests passed.
+00:00:13.484 --> 00:00:15.497 line:3%
+a message saying all the tests passed,
 
-00:00:15.217 --> 00:00:16.407 line:3%
-You refresh the page.
+00:00:15.497 --> 00:00:17.841 line:3%
+and, yep, still just one notebook.
 
-00:00:16.407 --> 00:00:18.409 line:3%
-Your three notebooks turn into one.
+00:00:18.544 --> 00:00:20.098 line:3%
+Leave an agent running long enough
 
-00:00:19.343 --> 00:00:21.170 line:3%
-How did we spend a whole night on that?
+00:00:20.098 --> 00:00:21.770 line:3%
+and it can drift into busywork,
 
-00:00:21.420 --> 00:00:23.335 line:3%
-An agent can drift into busywork,
+00:00:21.770 --> 00:00:24.168 line:3%
+or even claim it ran a test it never touched.
 
-00:00:23.335 --> 00:00:25.031 line:3%
-or even tell you it ran a test
+00:00:24.915 --> 00:00:27.470 line:3%
+Ratchet keeps a long coding project on track,
 
-00:00:25.031 --> 00:00:26.432 line:3%
-that it never touched.
+00:00:27.470 --> 00:00:29.457 line:3%
+even when the agents change.
 
-00:00:26.682 --> 00:00:28.042 line:3%
-Who’s keeping track of the job
+00:00:29.457 --> 00:00:31.343 line:3%
+Let’s give that same shop a night shift.
 
-00:00:28.042 --> 00:00:29.169 line:3%
-once you’ve gone home?
+00:00:31.833 --> 00:00:34.228 line:3%
+Before you leave, you decide what matters.
 
-00:00:30.110 --> 00:00:33.017 line:3%
-Ratchet manages long-running coding projects
+00:00:34.228 --> 00:00:36.434 line:3%
+Keep the quantities, get the subtotal right,
 
-00:00:33.017 --> 00:00:35.278 line:3%
-across many short agent sessions.
+00:00:36.434 --> 00:00:37.847 line:3%
+and leave payments alone.
 
-00:00:35.528 --> 00:00:37.554 line:3%
-Let’s rewind to six and put Ratchet
+00:00:38.363 --> 00:00:39.837 line:3%
+You choose the models.
 
-00:00:37.554 --> 00:00:39.193 line:3%
-in charge of the night shift.
+00:00:39.837 --> 00:00:42.353 line:3%
+Run the worker on your own hardware.
 
-00:00:40.143 --> 00:00:42.278 line:3%
-Picture the project as an assembly line
+00:00:42.353 --> 00:00:44.691 line:3%
+Bring in a frontier model to plan the work
 
-00:00:42.278 --> 00:00:43.474 line:3%
-on the shop floor.
+00:00:44.691 --> 00:00:46.775 line:3%
+or coach a tricky retry.
 
-00:00:43.724 --> 00:00:45.650 line:3%
-Before you head out, write down
+00:00:46.775 --> 00:00:48.842 line:3%
+A different model can review the result.
 
-00:00:45.650 --> 00:00:46.903 line:3%
-what customers need to do.
+00:00:49.307 --> 00:00:51.102 line:3%
+The planner writes a ticket.
 
-00:00:47.153 --> 00:00:48.778 line:3%
-Keep the basket on refresh.
+00:00:51.102 --> 00:00:53.354 line:3%
+It names the files the worker can edit
 
-00:00:48.778 --> 00:00:50.228 line:3%
-Show the right subtotal.
+00:00:53.354 --> 00:00:55.648 line:3%
+and the check the fix has to pass.
 
-00:00:50.228 --> 00:00:51.390 line:3%
-Payments can wait.
+00:00:55.648 --> 00:00:57.345 line:3%
+So much for that new logo.
 
-00:00:52.310 --> 00:00:53.591 line:3%
-You get to pick the crew.
-
-00:00:53.841 --> 00:00:55.616 line:3%
-A role is a job description.
-
-00:00:55.616 --> 00:00:57.353 line:3%
-The runner is how Ratchet starts
-
-00:00:57.353 --> 00:00:59.128 line:3%
-the agent you chose for it.
-
-00:00:59.378 --> 00:01:01.081 line:3%
-A small local model might handle
-
-00:01:01.081 --> 00:01:03.222 line:3%
-everyday changes just fine.
-
-00:01:03.472 --> 00:01:05.249 line:3%
-You can bring in a stronger model
-
-00:01:05.249 --> 00:01:07.079 line:3%
-for a tricky retry, and a different one
-
-00:01:07.079 --> 00:01:08.686 line:3%
-to review the result.
-
-00:01:09.610 --> 00:01:11.747 line:3%
-The planner writes a ticket for each job.
-
-00:01:11.997 --> 00:01:14.425 line:3%
-Take the basket. The ticket names
-
-00:01:14.425 --> 00:01:15.995 line:3%
-the files the worker can change
-
-00:01:15.995 --> 00:01:18.081 line:3%
-and the test its fix has to pass.
-
-00:01:18.331 --> 00:01:20.345 line:3%
-That rules out another crack at the logo.
-
-00:01:21.277 --> 00:01:23.111 line:3%
+00:00:58.090 --> 00:00:59.847 line:3%
 Every few minutes, a timer starts
 
-00:01:23.111 --> 00:01:24.792 line:3%
+00:00:59.847 --> 00:01:02.371 line:3%
 a round of work called a tick.
 
-00:01:25.042 --> 00:01:27.331 line:3%
-The supervisor reads the project records
+00:01:02.371 --> 00:01:05.110 line:3%
+Ratchet checks the budget and picks a job that’s ready.
 
-00:01:27.331 --> 00:01:28.461 line:3%
-and picks the next job
+00:01:05.932 --> 00:01:07.577 line:3%
+Before anyone changes the code,
 
-00:01:28.461 --> 00:01:30.364 line:3%
-that fits within the limits you set.
+00:01:07.577 --> 00:01:10.039 line:3%
+Ratchet tries the customer’s exact steps.
 
-00:01:31.310 --> 00:01:33.277 line:3%
-Put three notebooks in the basket.
+00:01:10.039 --> 00:01:11.405 line:3%
+Three notebooks go in.
 
-00:01:33.277 --> 00:01:34.597 line:3%
-Now refresh the page.
+00:01:11.405 --> 00:01:12.829 line:3%
+Only one comes back.
 
-00:01:34.597 --> 00:01:36.150 line:3%
-We’ve lost two notebooks.
+00:01:12.829 --> 00:01:14.325 line:3%
+Now we know the test works.
 
-00:01:36.400 --> 00:01:38.210 line:3%
-That’s the first result we need.
+00:01:14.965 --> 00:01:16.701 line:3%
+A worker tries fixing the save button
 
-00:01:38.210 --> 00:01:40.448 line:3%
-It tells us our test can catch the bug.
+00:01:16.701 --> 00:01:18.746 line:3%
+in a separate copy of the code.
 
-00:01:41.377 --> 00:01:43.119 line:3%
-The runner starts the first worker
-
-00:01:43.119 --> 00:01:44.719 line:3%
-on a separate copy of the code.
-
-00:01:44.969 --> 00:01:46.889 line:3%
-It keeps trying to fix the save button.
-
-00:01:47.139 --> 00:01:49.203 line:3%
+00:01:18.746 --> 00:01:20.791 line:3%
 When the same error keeps coming back,
 
-00:01:49.203 --> 00:01:51.260 line:3%
-the supervisor can stop the attempt.
+00:01:20.791 --> 00:01:22.242 line:3%
+Ratchet stops the attempt.
 
-00:01:52.210 --> 00:01:54.818 line:3%
-The worker’s gone. Its error log is still here.
+00:01:22.942 --> 00:01:24.971 line:3%
+The coach spots something in the log.
 
-00:01:55.068 --> 00:01:57.265 line:3%
-A coach reads the log and spots something.
+00:01:24.971 --> 00:01:27.209 line:3%
+The shop actually saved all three.
 
-00:01:57.515 --> 00:01:59.483 line:3%
-The shop saved all three notebooks.
+00:01:27.209 --> 00:01:29.582 line:3%
+What happens when the page reads them back?
 
-00:01:59.483 --> 00:02:00.873 line:3%
-Maybe the trouble starts
+00:01:29.582 --> 00:01:31.346 line:3%
+That clue goes to the next worker.
 
-00:02:00.873 --> 00:02:02.044 line:3%
-when the basket loads.
+00:01:31.932 --> 00:01:34.080 line:3%
+This time, all three stay put.
 
-00:02:02.294 --> 00:02:04.116 line:3%
-That clue goes into the next brief.
+00:01:34.080 --> 00:01:36.057 line:3%
+Ratchet runs the protected checks,
 
-00:02:04.116 --> 00:02:05.356 line:3%
-Another worker can try it
+00:01:36.057 --> 00:01:38.491 line:3%
+and a verifier tries to break the fix.
 
-00:02:05.356 --> 00:02:06.850 line:3%
-while you’re still asleep.
+00:01:38.491 --> 00:01:39.769 line:3%
+What if we add a pen?
 
-00:02:07.777 --> 00:02:09.993 line:3%
-This time, three go in and three come back.
+00:01:40.253 --> 00:01:42.575 line:3%
+A failed test keeps the change out.
 
-00:02:10.243 --> 00:02:12.163 line:3%
-Ratchet runs the protected check
+00:01:42.575 --> 00:01:45.317 line:3%
+A timeout means we still don’t know.
 
-00:02:12.163 --> 00:02:13.649 line:3%
-on the worker’s changes.
+00:01:45.317 --> 00:01:46.576 line:3%
+Once the checks pass,
 
-00:02:13.899 --> 00:02:16.206 line:3%
-A verifier gets a fresh look at the code,
+00:01:46.576 --> 00:01:47.825 line:3%
+Ratchet adds the fix
 
-00:02:16.206 --> 00:02:18.129 line:3%
-without the worker’s explanation.
-
-00:02:18.379 --> 00:02:19.871 line:3%
-What if we buy a pen as well?
-
-00:02:20.810 --> 00:02:22.923 line:3%
-A failing test keeps the change out.
-
-00:02:22.923 --> 00:02:24.933 line:3%
-If the test times out, we still don’t know
-
-00:02:24.933 --> 00:02:26.664 line:3%
-whether the fix works.
-
-00:02:26.914 --> 00:02:28.650 line:3%
-Once the required checks pass,
-
-00:02:28.650 --> 00:02:29.890 line:3%
-Ratchet can add the fix
-
-00:02:29.890 --> 00:02:31.954 line:3%
+00:01:47.825 --> 00:01:49.844 line:3%
 to a separate integration branch.
 
-00:02:32.204 --> 00:02:34.449 line:3%
-Now there’s a record of which code passed
+00:01:49.844 --> 00:01:51.857 line:3%
+That’s where the next worker starts.
 
-00:02:34.449 --> 00:02:35.728 line:3%
-and what actually ran.
+00:01:52.243 --> 00:01:54.496 line:3%
+Say that review takes ten minutes.
 
-00:02:35.978 --> 00:02:37.698 line:3%
-The next worker starts with
+00:01:54.496 --> 00:01:55.789 line:3%
+With pipelining on,
 
-00:02:37.698 --> 00:02:39.034 line:3%
-the basket fix already in place.
+00:01:55.789 --> 00:01:58.366 line:3%
+your local rig can start another independent job
 
-00:02:39.977 --> 00:02:42.074 line:3%
-What counts as proof depends on the job.
+00:01:58.366 --> 00:01:59.962 line:3%
+while the reviewer works.
 
-00:02:42.324 --> 00:02:44.241 line:3%
-A builder gets the basket working.
+00:01:59.962 --> 00:02:01.610 line:3%
+You can also reserve some of
 
-00:02:44.491 --> 00:02:46.704 line:3%
-A refactorer takes the duplication out
+00:02:01.610 --> 00:02:02.778 line:3%
+your daily frontier calls
 
-00:02:46.704 --> 00:02:48.860 line:3%
-without changing what customers see.
+00:02:02.778 --> 00:02:04.347 line:3%
+for coaching and review.
 
-00:02:49.110 --> 00:02:50.710 line:3%
-A test steward has to show
+00:02:04.983 --> 00:02:06.209 line:3%
+At one in the morning,
 
-00:02:50.710 --> 00:02:52.654 line:3%
-that the new test catches a mistake
+00:02:06.209 --> 00:02:09.118 line:3%
+the team needs your delivery policy.
 
-00:02:52.654 --> 00:02:54.004 line:3%
-we planted on purpose.
+00:02:09.118 --> 00:02:10.418 line:3%
+You’re asleep.
 
-00:02:54.943 --> 00:02:57.713 line:3%
-At one in the morning, somebody has to decide
+00:02:10.418 --> 00:02:13.327 line:3%
+Delivery waits, but the subtotal moves ahead.
 
-00:02:57.713 --> 00:02:59.082 line:3%
-what to charge for delivery.
+00:02:13.327 --> 00:02:16.259 line:3%
+A broken test system could stop the whole line.
 
-00:02:59.332 --> 00:03:01.393 line:3%
-That’s your call, so delivery waits.
+00:02:17.191 --> 00:02:19.136 line:3%
+A manager can reorder the queue,
 
-00:03:01.643 --> 00:03:03.136 line:3%
-In the meantime, the shop can still
+00:02:19.136 --> 00:02:20.434 line:3%
+or ask for more work.
 
-00:03:03.136 --> 00:03:05.213 line:3%
-add up the price of the notebooks.
+00:02:20.434 --> 00:02:22.432 line:3%
+An auditor goes back to the goal.
 
-00:03:05.463 --> 00:03:07.823 line:3%
-If the test system itself breaks, though,
+00:02:22.432 --> 00:02:24.657 line:3%
+Did we check the price after a reload?
 
-00:03:07.823 --> 00:03:10.239 line:3%
-the supervisor may have to stop the line.
+00:02:25.370 --> 00:02:28.499 line:3%
+By breakfast, two changes are ready for review.
 
-00:03:11.177 --> 00:03:12.845 line:3%
-A manager checks in on the run.
+00:02:28.499 --> 00:02:30.348 line:3%
+One question needs your answer.
 
-00:03:12.845 --> 00:03:14.292 line:3%
-Is the queue getting thin?
+00:02:31.130 --> 00:02:32.641 line:3%
+Free pickup only.
 
-00:03:14.542 --> 00:03:16.524 line:3%
-It can ask the planner for more work,
+00:02:32.641 --> 00:02:33.865 line:3%
+Record that decision
 
-00:03:16.524 --> 00:03:18.347 line:3%
-or move the subtotal up the list.
+00:02:33.865 --> 00:02:35.559 line:3%
+and it goes into the next brief.
 
-00:03:18.597 --> 00:03:20.906 line:3%
-The auditor goes back to your original brief.
+00:02:36.398 --> 00:02:38.222 line:3%
+Here’s Ratchet’s own demo.
 
-00:03:21.156 --> 00:03:23.079 line:3%
-We checked the number of notebooks.
+00:02:38.222 --> 00:02:40.553 line:3%
+You can see what’s running and what passed,
 
-00:03:23.079 --> 00:03:25.507 line:3%
-Did anybody check the price after a reload?
+00:02:40.553 --> 00:02:42.148 line:3%
+send a note to a worker,
 
-00:03:25.757 --> 00:03:27.212 line:3%
-That’s a job worth adding.
+00:02:42.148 --> 00:02:43.474 line:3%
+edit the next job,
 
-00:03:28.143 --> 00:03:30.747 line:3%
-By breakfast, two changes are ready for review
+00:02:43.474 --> 00:02:44.847 line:3%
+or pause new work.
 
-00:03:30.747 --> 00:03:32.490 line:3%
-and you owe the team an answer.
-
-00:03:32.740 --> 00:03:33.940 line:3%
-You can trace the basket fix
-
-00:03:33.940 --> 00:03:35.450 line:3%
-back to that first error
-
-00:03:35.450 --> 00:03:37.010 line:3%
-and see what’s still waiting.
-
-00:03:37.943 --> 00:03:39.517 line:3%
-You decide the shop will open
-
-00:03:39.517 --> 00:03:40.667 line:3%
-with free pickup only.
-
-00:03:40.917 --> 00:03:42.843 line:3%
-Write it down so whoever works on checkout
-
-00:03:42.843 --> 00:03:44.479 line:3%
-knows to leave out shipping.
-
-00:03:44.729 --> 00:03:45.949 line:3%
-You can update the plan
-
-00:03:45.949 --> 00:03:47.854 line:3%
-and keep the work that already passed.
-
-00:03:48.777 --> 00:03:50.537 line:3%
-Let’s look at Ratchet’s own demo.
-
-00:03:50.787 --> 00:03:52.317 line:3%
-Here’s the job in progress,
-
-00:03:52.317 --> 00:03:54.369 line:3%
-the last result, and what’s coming up.
-
-00:03:54.619 --> 00:03:56.427 line:3%
-You can send a note to a worker
-
-00:03:56.427 --> 00:03:58.679 line:3%
-or edit a job that hasn’t started yet.
-
-00:03:58.929 --> 00:04:00.736 line:3%
-If you need time to read the changes,
-
-00:04:00.736 --> 00:04:01.870 line:3%
-pause new work.
-
-00:04:02.810 --> 00:04:04.670 line:3%
+00:02:45.265 --> 00:02:47.500 line:3%
 Before you merge, read the diff
 
-00:04:04.670 --> 00:04:06.040 line:3%
-and make sure the full suite passed
+00:02:47.500 --> 00:02:49.487 line:3%
+and check the full test results.
 
-00:04:06.040 --> 00:04:07.823 line:3%
-on the version you’re looking at.
-
-00:04:08.073 --> 00:04:09.854 line:3%
+00:02:49.487 --> 00:02:51.346 line:3%
 You decide what goes into main.
 
-00:04:10.777 --> 00:04:12.665 line:3%
-To try it, run the local demo.
+00:02:51.923 --> 00:02:53.494 line:3%
+Try the local demo.
 
-00:04:12.665 --> 00:04:15.066 line:3%
-It uses a script in place of a model,
+00:02:53.494 --> 00:02:55.269 line:3%
+There’s no account to set up.
 
-00:04:15.066 --> 00:04:16.674 line:3%
-so you won’t need an account.
+00:02:55.269 --> 00:02:56.738 line:3%
+See if you can change the next job
 
-00:04:16.924 --> 00:04:18.204 line:3%
-See what happens when you change
-
-00:04:18.204 --> 00:04:19.369 line:3%
-the next job.
+00:02:56.738 --> 00:02:58.715 line:3%
+before the worker gets to it.
