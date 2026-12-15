@@ -10,7 +10,7 @@ A coding agent says it fixed a bug. How do you know?
 
 Ratchet runs a check that exposes the bug, lets the agent work in a separate copy of your code, then runs the check again. You can watch the work, send a correction, and review the change before deciding whether to merge it into your main branch.
 
-[![Play the walkthrough. Ratchet takes a shopping basket from a failing check to a reviewed fix.](docs/assets/watch.svg)](https://boid-com.github.io/ratchet/walkthrough.html)
+[![Did the fix work? Play the 58-second Ratchet tour.](docs/assets/watch.webp)](https://boid-com.github.io/ratchet/walkthrough.html)
 
 [Video file](docs/assets/ratchet.mp4) · [Transcript](docs/walkthrough.md#transcript) · [English captions](docs/assets/ratchet.vtt)
 
