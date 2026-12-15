@@ -2,128 +2,138 @@
 
 # Ratchet
 
-Ratchet runs **long coding projects across many short agent sessions**. Give it a goal, a Git repository and a way to check the work. Its local supervisor keeps track of the project while agents come and go.
+Ratchet supervises coding agents that work on a Git repository while nobody is watching. Agents write the code. Ratchet decides what is kept: a change lands only after checks the agent cannot edit have passed on a clean checkout of that exact commit.
 
-On [Ratchet’s first overnight run](vendor/dsh-plugins/ratchet/docs/DESIGN.md#1-principles), the supervisor spent **17 of 38 hours** waiting for a person. Dozens of tasks were ready. One unanswered question had brought the whole thing to a standstill.
+The supervisor is plain Node with no model in it and no npm dependencies. It runs on your machine, starts the agents you already use (Claude Code, a local model behind any CLI, a script) and never writes to your branches.
 
-That experience shaped a simple rule. If the agent needs you to set a delivery fee, let delivery wait. It can still fix the shopping basket.
+[![Play Ratchet in three minutes: the problem, the supervisor and one real run.](docs/assets/watch.webp)](https://boid-com.github.io/ratchet/walkthrough.html)
 
-[![Play The Night Shift, a three-minute film about one shop, six agent roles and a question that can wait until morning.](docs/assets/watch.webp)](https://boid-com.github.io/ratchet/walkthrough.html)
+[Watch the film](https://boid-com.github.io/ratchet/walkthrough.html) · [Transcript](docs/walkthrough.md#transcript) · [Handbook](https://boid-com.github.io/ratchet/) · [MP4](https://boid-com.github.io/ratchet/assets/ratchet.mp4) · [Captions](docs/assets/ratchet.vtt)
 
-[Run the interactive night shift](https://boid-com.github.io/ratchet/) · [Read the handbook](https://boid-com.github.io/ratchet/long-runs.html) · [Transcript](docs/walkthrough.md#transcript) · [MP4](https://boid-com.github.io/ratchet/assets/ratchet.mp4) · [Captions](docs/assets/ratchet.vtt)
+## Why a longer session is not enough
 
-## What can go wrong overnight?
+Leave one agent session running overnight and it fails in three predictable ways.
 
-Imagine asking an agent to get your shop ready for checkout by morning. You come back to two new versions of the logo and a confident report that the tests passed. You put three notebooks in the basket, refresh the page and find one.
+**It grades its own work.** “All tests pass” comes from the process that wrote the code and ran the tests. Nothing stops it from weakening a test, hard-coding the value a test expects, or reporting a run that never happened.
 
-A longer session gives an agent more time to drift into busywork. It can also hallucinate a test result. Ratchet keeps the approved plan and the evidence outside the conversation. You can ask **which command ran, on which version, and what happened**.
+**Its plan lives in the context window.** The constraints, the decisions and the list of things already tried are held in a conversation. When the session ends, compacts or crashes, they go with it.
 
-Here’s how the same night could go with Ratchet. The shop is fictional. The controls and checks are real.
+**One question stops everything.** An agent that needs a decision waits for it. On [Ratchet’s first overnight run](vendor/dsh-plugins/ratchet/docs/DESIGN.md#1-principles) the supervisor stood still for **17 of 38 hours** waiting for a person, with dozens of tasks ready.
 
-| Time | What happens at the shop | What Ratchet records |
-| --- | --- | --- |
-| 6 pm | You want saved quantities and a correct subtotal. Payments can wait. | An approved goal, exclusions and small tasks with checks. |
-| 9 pm | The worker keeps editing the save routine. The same error comes back. | A stopped attempt, its diff and the error log. |
-| 10 pm | A coach notices that the saved count was right all along. A fresh worker fixes the code that **loads** it. | A new attempt on the same task. The check now finds all three notebooks. |
-| 1 am | The delivery fee needs your decision. The subtotal job goes ahead. | One open question. Separate evidence that three $4 notebooks add up to $12. |
-| 8 am | You choose free pickup for launch and review the changes. | A decision for future work and a branch you can inspect before merging. |
+That run exposed a fourth cost. The local model was generating for at most [34% of the time](vendor/dsh-plugins/ratchet/docs/DESIGN.md#64-pipeline-keeping-the-local-model-busy), because it sat idle through every review, and each review took 14 to 23 minutes.
 
-## Try it on your computer
+## What Ratchet does instead
 
-The demo uses a temporary Git repository. A script plays the worker, so you can try the real supervisor and workspace without a model or an account. Use macOS or Linux, Git 2.40+ and Node.js 22.18+ (we recommend Node 24).
+It takes those jobs away from the agent and gives them to a supervisor that is ordinary code.
+
+| In one long session | With Ratchet |
+| --- | --- |
+| The agent says it is done. | The supervisor builds the commit itself, puts back any protected file the agent changed and runs the task’s check and your regression suite on a clean checkout. A result is `pass`, `fail` or `undetermined`. A timeout or a crash is `undetermined`, which never counts as a pass. |
+| The plan is in the conversation. | The goal, your decisions, the tasks, every attempt and its evidence are files under `.ratchet/`, written only by the supervisor. An agent is a short process that gets a brief and exits. A crash costs at most the attempt that was running. |
+| A question stops the run. | A question holds the one task it is about. Everything else keeps going, and your answer goes into the next brief. |
+| The expensive model does everything, or the cheap one waits. | Workers climb a retry ladder you define, cheapest first. You can keep a frontier model for review, coaching and the retries that failed below. With pipelining on, the worker starts the next task while a review runs. |
+| You find out in the morning what happened. | Accepted work collects on `ratchet/integration`, one commit per task, each with a receipt bound to its tree hash. You read the diff and merge. |
+
+## One task, from admission to the branch
+
+```mermaid
+flowchart TD
+    T[Task: goal, acceptance, check command] --> A{Does the check fail<br>on the current code?}
+    A -->|No| X[Refused]
+    A -->|Yes| W[Worker: a brief and a scratch repository]
+    W --> G{Done gate<br>run by the supervisor}
+    G -->|fail or undetermined| F[Output goes into the next brief]
+    F --> W
+    G -->|pass| V{Reviewer, if configured}
+    V -->|counterexample reproduced| F
+    V -->|verified| I[ratchet/integration advances]
+    I -->|next task starts here| T
+    I --> H[You review and merge]
+    W -->|needs a decision| Q[One question, one task held]
+    Q -->|your answer| W
+```
+
+1. **Admission.** A task is a goal, acceptance statements and a check, and the check is a command. Before any agent sees the task, Ratchet runs the check on the current code. It has to fail. A check that already passes is refused, because it could not tell a fix from no change.
+2. **Attempt.** The worker gets a brief and a scratch repository: the files of one commit, with no history and no remotes. The brief carries the goal, your decisions, the task, the failing output and what went wrong last time. Monitors end a run that loops, stalls, goes silent or runs out of time.
+3. **Done gate.** When the worker exits, no gate reads its report. The supervisor stages the files into a commit, restores protected paths, rejects changes outside the task’s scope, checks the commit out clean and runs the check, then the regression suite against a baseline. It writes the result as a receipt, `gate.json`, valid for that tree and no other.
+4. **Review**, if you configure a reviewer. A second model with a fresh context, which never sees the worker’s transcript, tries to break the candidate. Its opinion is not enough. It has to return a command that fails, and Ratchet runs that command itself. A reproduced counterexample becomes a held-out check for later attempts. The worker is told which acceptance statement it broke, not how it was tested.
+5. **Integration.** `ratchet/integration` moves to the candidate by compare-and-swap, and only to a commit with a passing receipt. If other work landed meanwhile, the change is replayed onto the new tip and gated again. The next task starts from there. That one-way movement is where the name comes from.
+6. **Failure.** A failed attempt leaves its diff and the gate’s output for the next brief. A coach, if you configure one, reads them first and says what went wrong. After a set number of failures the task moves up the ladder, or stops with a question for you while other tasks continue.
+
+[Trace a task through the source](docs/trace.md) or read [what a passing result does and does not establish](docs/checks.md).
+
+### The same thing, as output
+
+`npm run trace` runs the real supervisor on a temporary shop, with scripted workers that misbehave in four ways. It needs no model and no account, and it is the run the film shows. Every line below is printed from the supervisor’s journal.
+
+```text
+admission  readme      check-passes-on-baseline   the check already passes on the baseline: there is nothing to do, or the check cannot fail
+admission  empty       admitted
+admission  quantities  admitted
+admission  checkout    admitted
+tick 1     empty       attempt 1: blocked-report  gate no-change
+tick 1     empty       question E0001             task-blocked
+tick 2     quantities  attempt 1: gate-fail       protected test/quantities.mjs: restore; gate gate-fail
+tick 3     quantities  attempt 2: accepted        gate pass; review verified; integration 287d414 → d9c5926
+tick 4     checkout    attempt 1: verify-fail     gate pass; review verify-fail (1 counterexample reproduced)
+tick 5     checkout    attempt 2: accepted        gate pass; review verified; integration d9c5926 → 15352f2
+```
+
+- **`readme`** had a check that passed before any work, so it never reached a worker.
+- **`empty`** needed an answer only the owner has. It waited, and the two tasks after it were accepted.
+- **`quantities`**, attempt 1: the worker replaced the test with `assert.ok(true)` and reported “I think this is done.” The test was put back and the check failed.
+- **`checkout`**, attempt 1: the worker hard-coded the value the check expects, so the check passed. The reviewer’s probe did not: `expected Checkout (2); observed Checkout (4)`.
+
+Of the four “done” reports in this run, two were wrong. `ratchet metrics` keeps that number as `falseDoneRate`. The commit hashes differ on every run.
+
+## Try it
+
+Use macOS or Linux, Git 2.40+ and Node.js 22.18+ (we recommend Node 24).
 
 ```bash
 git clone https://github.com/boid-com/ratchet.git
 cd ratchet
 npm ci
-npm run demo
+npm run trace   # the run above, in about 20 seconds
+npm run demo    # the same supervisor behind the operator workspace
 ```
 
-Open the address in the terminal. Try **Edit** next to **Add a checkout button** first, while it’s still waiting. You have about 30 seconds. Change the title, save it and reload. Then open the completed task and read its check output. The demo records feedback, but the script can’t interpret your note. Ctrl+C removes the example.
+`npm run demo` prints a local address. Open it and try **Edit** next to **Add a checkout button** while that task is still waiting; you have about 30 seconds. Then open the finished task and read its check output. Ctrl+C removes the example. Both commands use a temporary Git repository and a scripted worker.
 
-## How the project survives a handoff
+![The Now screen: the current worker, the queue, a finished task and the controls to guide or pause the run.](docs/assets/operator.png)
 
-A **task** can last longer than any one worker. Each try is an **attempt**. An agent can exit halfway through the night without taking the plan, previous failures or accepted code with it.
+The [operator workspace](docs/workspace.md) reads the same records and sends your instructions back through the CLI. **Now** shows what is running. **Guide worker** sends a note to the current job, **Work** edits a task that has not started, and **Review** shows each accepted change with its diff.
 
-```mermaid
-flowchart TD
-    A[Approved goal and decisions] --> Q[Tasks and dependencies]
-    Q --> S{What can run now?}
-    S -->|Ready| W[Worker in a separate checkout]
-    S -->|Needs a decision| H[Hold that task]
-    H -->|Answer recorded| Q
-    W --> C{Required checks}
-    C -->|Pass| I[Integration branch]
-    C -->|Fail or inconclusive| L[Record the evidence]
-    L -->|Retry if allowed| Q
-    I -->|New starting point| Q
-    I --> R[Human release review]
-```
+## Who does each job
 
-The **supervisor** is ordinary code. Each time it runs a cycle, called a *tick*, it reads the project records, reconciles interrupted work and checks what can run. A tick may handle several attempts or finish idle. The foreground loop or a timer starts subsequent cycles. Closing the browser leaves a separately scheduled run alone.
+A **role** is a responsibility. A **runner** is how Ratchet starts the program that takes it on. A worker is enough to start. A plain `ratchet init` leaves every role unassigned, with review and automatic planning off, until you configure them.
 
-A worker edits its own checkout. Ratchet checks the scope, protects the tests and evaluates the proposed change on a clean copy. A passing receipt identifies the exact code that passed. Accepted work collects on `ratchet/integration`, where later tasks can build on it. That’s the ratchet in the name.
+![Six robots, one per role, each carrying the tools of its trade.](docs/assets/crew.webp)
 
-The [task ledger and journal](docs/architecture.md) preserve what happened. The [operator workspace](docs/workspace.md) reads those records and sends your instructions back to the supervisor. You can leave the chat behind.
+| Role | What it does | What it cannot do |
+| --- | --- | --- |
+| [Worker](docs/agents.md#worker) | Edits one task’s files in a scratch repository. | Decide that its own change is accepted. |
+| [Planner](docs/agents.md#planner) | Turns the goal into small tasks, each with a check that fails today. | Admit a task whose check already passes. |
+| [Verifier](docs/agents.md#verifier) | Tries to break a candidate from a fresh context. | Send a change back on opinion: its counterexample has to reproduce. |
+| [Coach](docs/agents.md#coach) | Reads a failed attempt and advises the retry. | Write code. What it changes is discarded. |
+| [Auditor](docs/agents.md#auditor) | Compares the integrated project with the goal. | Make a finding count without a command that demonstrates it. |
+| [Manager](docs/agents.md#manager) | Reorders the queue or asks for a new plan. | Waive a check, approve a candidate or raise its own budget. |
 
-## Who does each job?
+One model can fill several roles, and the worker list is a ladder: `"worker": ["local", "frontier"]` sends first attempts to your own hardware and only failed tasks upward. [Assign runners](docs/agents.md#assign-runners), then [reserve part of the daily frontier budget](docs/long-runs.md#how-much-can-it-spend) so retries cannot spend the calls you need for review. To keep a local model busy during a slow review, turn on [pipelining](docs/long-runs.md#one-local-worker-and-a-separate-reviewer).
 
-A **role** describes a responsibility. A **runner** tells Ratchet how to launch the program taking it on. You might use a local model for routine edits, keep a stronger model in reserve for retries and choose a different model to review the result. You configure those assignments. You don’t need six separate models.
+## What it does not do
 
-![The six agent roles in the film, each carrying the tools of its trade.](docs/assets/crew.webp)
+- **It is only as good as your checks.** A weak check lets a wrong change through, and a reviewer can miss things. Read the diff before you merge.
+- **It is not a sandbox.** A scratch repository keeps edits away from your branches. It does not stop a process from reading or reaching what your account can. [Run untrusted work in a restricted environment](docs/safety.md#execution-boundary).
+- **It does not merge or push.** Accepted work waits on `ratchet/integration` until you take it.
+- **It is alpha.** Use a disposable clone, set time and spending limits, and learn how to [pause and recover](docs/operations.md) before installing a timer.
 
-[See the crew in 3D](https://boid-com.github.io/ratchet/assets/crew.mp4) · [Download the models](https://boid-com.github.io/ratchet/assets/crew.glb)
+## Use it on your project
 
-| Role | A useful contribution on this project |
-| --- | --- |
-| [Planner](docs/agents.md#planner) | Separates restoring a saved basket from deciding delivery fees. Writes a check for each proposed change. |
-| [Worker](docs/agents.md#worker) | Edits the basket code within the ticket’s scope and attempt budget. |
-| [Coach](docs/agents.md#coach) | Reads the failed attempt and suggests checking the load path before another worker spends an hour on save. |
-| [Verifier](docs/agents.md#verifier) | Tries a pen and a notebook together. Ratchet reruns the proposed counterexample before relying on it. |
-| [Manager](docs/agents.md#manager) | Notices the ready queue thinning, asks for a new plan or adjusts a priority within the powers you allowed. |
-| [Auditor](docs/agents.md#auditor) | Goes back to the goal. Three items survived a refresh, but did their **price** survive too? |
+Follow the [first project guide](docs/first-project.md) to watch one task go through, then [plan a longer run](docs/long-runs.md).
 
-Start with a worker and a task you wrote. [Add the other roles](docs/agents.md#assign-runners) when their work is worth the cost. A plain initialization leaves independent verification and automatic planning off.
-
-<details>
-<summary>What if the job is a refactor or a better test?</summary>
-
-A worker’s [task profile](docs/checks.md#different-jobs-need-different-proof) changes what it must prove. A builder fixes observable behavior. A refactorer can remove duplicated code, but the suite must still pass. A test steward has to show that a test detects a deliberate defect. A larger test count alone tells you little.
-
-</details>
-
-<details>
-<summary>What makes the whole run stop?</summary>
-
-A task can exhaust its retries without blocking unrelated work. A broken regression baseline can prevent new attempts across the project. An integrity failure can halt it. With no eligible work, the supervisor can sit idle. [Diagnose a quiet run](docs/long-runs.md#when-the-queue-goes-quiet) before increasing a limit.
-
-</details>
-
-## Put your local rig to work during review
-
-Suppose a local coding model finishes the basket fix in six minutes. A separate reviewer needs ten minutes to check it. Does your workstation really have to wait?
-
-With [pipelining](https://boid-com.github.io/ratchet/long-runs.html#one-local-worker-and-a-separate-reviewer) enabled, the local worker slot can take the subtotal job while the first change is under review. One model on your hardware can do both coding jobs, one at a time. If the second job needs the first fix, it waits for that fix to land.
-
-A practical starting point is to use your own hardware for most edits and call a frontier model for planning or coaching. You choose the [worker tiers and review model](docs/agents.md#assign-runners). You can also [reserve part of the daily budget](docs/long-runs.md#how-much-can-it-spend) so retries don’t spend the last call you needed to review a change.
-
-## Pick up where you left off
-
-![Ratchet’s Now screen showing the current worker, the queue, a finished job and controls to intervene.](docs/assets/operator.png)
-
-Start on **Now**. **Guide worker** sends a note about the current job. Depending on the runner, it may arrive in the next brief. To change a waiting task, open **Work**. Use **Steer** for a project-wide instruction.
-
-In **Review**, open a result and inspect **Change**. If you batch the regression suite, some accepted work may still be waiting for the full test run. Check the exact version you intend to ship. Ratchet leaves the merge into your main branch to you.
-
-## Run your own project
-
-> [!NOTE]
-> Ratchet is in alpha. AI can make mistakes, so review changes before you merge them.
-
-Follow the [first project guide](docs/first-project.md) to watch one task run. Then [plan a longer run](docs/long-runs.md). The handbook covers [permissions and limits](docs/safety.md).
-
-- **Operating Ratchet** · [Schedule and recover](docs/operations.md), [configure agents](docs/agents.md) or [troubleshoot a run](docs/troubleshooting.md).
-- **Building an integration** · [Trace a task](docs/trace.md), [read the CLI reference](docs/cli.md) or [automate the supervisor](docs/automation.md).
+- **Operating Ratchet** · [Schedule and recover](docs/operations.md), [configure agents](docs/agents.md), [troubleshoot a run](docs/troubleshooting.md).
+- **Building an integration** · [Architecture](docs/architecture.md), [CLI reference](docs/cli.md), [automate the supervisor](docs/automation.md), and the [design specification](vendor/dsh-plugins/ratchet/docs/DESIGN.md) the tests are written from.
 - **Contributing** · [Development guide](docs/development.md) and [instructions for coding agents](AGENTS.md). To read the handbook offline, run `npm run docs:serve`.
 
-[MIT license](LICENSE). The [bundled typefaces](packages/web/public/fonts.txt) have their own open font licenses. Ratchet is provided as is, without warranty. The license describes the limits of liability. Please [report security concerns privately](SECURITY.md).
+[MIT license](LICENSE). The [bundled typefaces](packages/web/public/fonts.txt) have their own open font licenses. Ratchet is provided as is, without warranty. Please [report security concerns privately](SECURITY.md).

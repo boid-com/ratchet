@@ -21,6 +21,7 @@ Read [the automation contract](docs/automation.md), [architecture](docs/architec
 | Shared types and validation | `packages/shared/src/` |
 | Operator views | `packages/web/src/routes/` |
 | Reproducible example | `tools/demo.ts` and `tools/sandbox/basket.ts` |
+| The run in the README and the film | `tools/trace.ts` and its test in `tools/test/` |
 | Markdown and site generation | `docs/` and `tools/build-docs.mjs` |
 
 Resist adding new settings for rare cases. Prefer one source of truth, one clear default and an example that demonstrates why the behavior matters.

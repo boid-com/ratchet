@@ -12,7 +12,7 @@ npm run build
 npm start -- --host 127.0.0.1 --require-login
 ```
 
-The server reads TypeScript via Node's type stripping. Keep server syntax compatible with that runtime. For an isolated example, use `npm run demo` instead of registering a real project.
+The server reads TypeScript via Node's type stripping. Keep server syntax compatible with that runtime. For an isolated example, use `npm run demo` instead of registering a real project. `npm run trace` runs the supervisor end to end without a browser. Its [test](../tools/test/trace.test.ts) fails if the run described in the README and the film stops being true.
 
 ## Check a change
 

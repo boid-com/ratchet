@@ -109,7 +109,7 @@ function video() {
     return `<option value="${seconds}">${stamp} &nbsp; ${escapeText(title)}</option>`
   })
   return `<figure class="screen" id="film">
- <video controls playsinline preload="metadata" poster="assets/poster.webp" width="1920" height="1080" aria-label="The Night Shift">
+ <video controls playsinline preload="metadata" poster="assets/poster.webp" width="1920" height="1080" aria-label="Ratchet in three minutes">
  <source src="assets/ratchet.mp4" type="video/mp4">
  <track kind="captions" src="assets/ratchet.vtt" srclang="en" label="English" default>
  <track kind="chapters" src="assets/chapters.vtt" srclang="en" label="Chapters">
