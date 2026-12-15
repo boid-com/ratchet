@@ -1,0 +1,29 @@
+{
+  "name": "@local/ratchet-view",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Ratchet's status in DSH, through a Ratchet UI server on loopback: a page for the web client (stage 0), and status tools, a command, wake-ups and a guard for the operator's conversation (stage 1b).",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./lib": "./lib.js",
+    "./client": "./client.js"
+  },
+  "files": ["index.js", "lib.js", "links.js", "links.d.ts", "remedies.js", "remedies.d.ts", "status.js", "wakeups.js", "guard.js", "client.js", "cordis.patch.yml", "README.md"],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test 'test/*.test.mjs'"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# ratchet-view: one Host row. Its config names the Ratchet UI server on loopback (uiUrl) and, when that server asks
+# for a login, its read-only token (readToken) or its login token (token), which stay in the Host half. The stage 1b
+# features are off until set (README.md). Override this row by id to set them; the override replaces the whole
+# config.
+- insert:
+    - id: ratchet-view
+      name: '@local/ratchet-view'
+      config:
+        uiUrl: ''

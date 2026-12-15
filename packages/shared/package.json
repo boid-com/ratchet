@@ -1,0 +1,14 @@
+{
+  "name": "@ratchet-ui/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wire protocol, entity types and schemas shared by the Ratchet UI server and web client.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "valibot": "^1.5.0"
+  },
+  "license": "MIT"
+}

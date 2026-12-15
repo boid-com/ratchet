@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ratchet/tests.schema.json",
+  "title": "The documents of `ratchet tests … --json` (FLOW.md F11.5), schema 1",
+  "$defs": {
+    "protects": {
+      "type": "object",
+      "required": ["path", "by", "strength", "measuredAt"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string" },
+        "by": { "enum": ["measured", "selector", "task-scope"] },
+        "strength": { "type": ["number", "null"] },
+        "measuredAt": { "type": ["string", "null"] }
+      }
+    },
+    "proves": {
+      "type": "object",
+      "required": ["requirement", "statement"],
+      "additionalProperties": false,
+      "properties": {
+        "requirement": { "type": "string" },
+        "statement": { "type": ["integer", "null"] }
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": ["id", "what", "command", "tier", "kind", "needs", "cost", "stability", "strength", "protects", "proves", "origin", "hidden", "firstSeen", "lastRun"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "what": { "enum": ["check", "extra-check", "mission-check", "suite-target"] },
+        "suite": { "type": "string" },
+        "target": { "type": "string" },
+        "command": { "type": "string" },
+        "tier": { "enum": ["try", "batch", "scheduled"] },
+        "kind": { "enum": ["unit", "integration", "browser", "device", "unknown"] },
+        "needs": { "type": "array", "items": { "enum": ["browser", "display", "gpu", "network", "model"] } },
+        "cost": {
+          "type": "object",
+          "required": ["class", "ms", "runs"],
+          "additionalProperties": false,
+          "properties": {
+            "class": { "enum": ["fast", "medium", "slow", "unknown"] },
+            "ms": { "type": ["integer", "null"] },
+            "runs": { "type": "integer" }
+          }
+        },
+        "stability": {
+          "type": "object",
+          "required": ["class", "flaky", "lastFailAt"],
+          "additionalProperties": false,
+          "properties": {
+            "class": { "enum": ["stable", "flaky", "unknown"] },
+            "flaky": { "type": "integer" },
+            "lastFailAt": { "type": ["string", "null"] }
+          }
+        },
+        "strength": { "enum": ["strong", "fair", "weak", "unknown"] },
+        "protects": { "type": "array", "items": { "$ref": "#/$defs/protects" } },
+        "proves": { "type": "array", "items": { "$ref": "#/$defs/proves" } },
+        "origin": {
+          "type": "object",
+          "required": ["by", "task"],
+          "additionalProperties": false,
+          "properties": {
+            "by": { "enum": ["human", "planner", "auditor", "verifier", "steward"] },
+            "task": { "type": ["string", "null"] }
+          }
+        },
+        "hidden": { "type": "boolean" },
+        "firstSeen": { "type": ["string", "null"] },
+        "lastRun": { "type": ["string", "null"] }
+      }
+    },
+    "ranked": {
+      "type": "object",
+      "required": ["id", "command", "tier", "kind", "needs", "ms", "stability", "strength", "why", "group", "hidden"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "command": { "type": "string" },
+        "tier": { "enum": ["try", "batch", "scheduled"] },
+        "kind": { "enum": ["unit", "integration", "browser", "device", "unknown"] },
+        "needs": { "type": "array", "items": { "type": "string" } },
+        "ms": { "type": ["integer", "null"] },
+        "stability": { "enum": ["stable", "flaky", "unknown"] },
+        "strength": { "enum": ["strong", "fair", "weak", "unknown"] },
+        "why": { "type": "string" },
+        "group": { "enum": ["now", "gate", "later"] },
+        "hidden": { "type": "boolean" }
+      }
+    },
+    "list": {
+      "type": "object",
+      "required": ["schema", "tests"],
+      "additionalProperties": false,
+      "properties": { "schema": { "enum": [1] }, "tests": { "type": "array", "items": { "$ref": "#/$defs/record" } } }
+    },
+    "paths": {
+      "type": "object",
+      "required": ["schema", "paths"],
+      "additionalProperties": false,
+      "properties": { "schema": { "enum": [1] }, "paths": { "type": "array", "items": { "type": "string" } } }
+    },
+    "for": {
+      "type": "object",
+      "required": ["schema", "role", "paths", "tests"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "enum": [1] },
+        "role": { "enum": ["worker", "planner", "reviewer", "operator"] },
+        "paths": { "type": "array", "items": { "type": "string" } },
+        "tests": { "type": "array", "items": { "$ref": "#/$defs/ranked" } }
+      }
+    },
+    "rebuild": {
+      "type": "object",
+      "required": ["schema", "builtFrom", "tests", "paths"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "enum": [1] },
+        "builtFrom": { "type": "string" },
+        "tests": { "type": "integer" },
+        "paths": { "type": "integer" }
+      }
+    }
+  }
+}

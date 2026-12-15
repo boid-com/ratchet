@@ -1,0 +1,14 @@
+# Ratchet gate: one Host row. It does nothing unless RATCHET_TASK_FILE names a
+# task file written by the ratchet supervisor. Override this row by id to tune
+# it; the override replaces the whole `config`.
+#
+# ratchet normally loads the plugin from an overlay by file path instead of
+# installing this bundle, and adds the override that makes a failed load stop
+# the run (see README.md, "Loading it").
+- insert:
+    - id: ratchet-gate
+      name: '@local/ratchet-gate'
+      config:
+        enabled: true
+        # Milliseconds between SIGTERM and SIGKILL when a check times out or the turn is cancelled.
+        killGraceMs: 2000

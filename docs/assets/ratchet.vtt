@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.470 --> 00:00:03.095
+You ask a coding agent to fix one small bug.
+
+00:00:03.335 --> 00:00:06.127
+It says it's done. But did the fix actually work?
+
+00:00:07.013 --> 00:00:12.364
+Meet Ratchet. It gives your coding agents a job, checks their work, and keeps you in control.
+
+00:00:13.247 --> 00:00:19.475
+Take this little shop. Put three notebooks in your basket. Refresh the page, and suddenly, there's only one.
+
+00:00:20.347 --> 00:00:22.820
+First, Ratchet checks that the bug is real.
+
+00:00:23.060 --> 00:00:27.649
+Then the agent works in a separate copy. Your main branch stays right where it was.
+
+00:00:28.547 --> 00:00:33.659
+Open the workspace. You can see the job in progress, what just passed, and what's up next.
+
+00:00:34.547 --> 00:00:38.076
+Spot a detail that's missing? Open the task and send a note.
+
+00:00:38.316 --> 00:00:40.947
+You can also edit the next job before it starts.
+
+00:00:41.847 --> 00:00:46.560
+Now Ratchet runs the check again. This time, all three notebooks are still there.
+
+00:00:46.800 --> 00:00:48.840
+A failed check would keep the change out.
+
+00:00:49.713 --> 00:00:52.087
+Review the result and decide what to ship.
+
+00:00:52.327 --> 00:00:56.483
+Try the built-in demo. It runs on your computer. You don't need an account.

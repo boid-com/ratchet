@@ -1,0 +1,40 @@
+{
+  "name": "ratchet",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "description": "Run coding jobs with visible progress, feedback and checked results.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "start": "node packages/server/src/main.ts",
+    "dev": "node tools/dev.mjs",
+    "build": "npm run build -w @ratchet-ui/web",
+    "demo": "npm run build && node tools/demo.ts",
+    "docs:build": "node tools/build-docs.mjs",
+    "docs:serve": "npm run docs:build && node tools/serve-docs.mjs",
+    "ratchet": "node vendor/dsh-plugins/ratchet/bin/ratchet.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:safety": "vitest run --project safety",
+    "test:core": "node vendor/dsh-plugins/ratchet/test/run.mjs",
+    "test:e2e": "npm run build && playwright test",
+    "typecheck": "tsc -p packages/shared/tsconfig.json && tsc -p packages/server/tsconfig.json && tsc -p tools/tsconfig.json && npm run check -w @ratchet-ui/web",
+    "lint": "biome check .",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run test:core && npm run test:e2e && npm run docs:build"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@biomejs/biome": "^2.6.8",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1",
+    "marked": "^18.2.1"
+  }
+}

@@ -1,0 +1,228 @@
+/*
+ * Design tokens (docs/specs/UX.md §3). Components use only these variables; no hard-coded colours.
+ * Dark is the default theme; `<html data-theme="light">` switches. Every text and state foreground meets
+ * WCAG AA (4.5:1) on --bg, --surface, --surface-2 and on its own subtle background, in both themes.
+ */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111719;
+  --surface: #182124;
+  --surface-2: #202d30;
+  --border: #304043;
+  --border-strong: #4b6266;
+  --text: #f0f5f3;
+  --text-dim: #b7c7c8;
+  --text-faint: #99afb1;
+  --accent: #73dfc7;
+  --on-accent: #062d29;
+  --focus: #82edcf;
+  --scrim: rgb(5 12 14 / 0.66);
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+
+  --ok: #94d79d;
+  --ok-bg: #193628;
+  --run: #73dfc7;
+  --run-bg: #133832;
+  --wait: #b4c6ff;
+  --wait-bg: #242f49;
+  --warn: #f7c679;
+  --warn-bg: #392b17;
+  --bad: #ff9a8e;
+  --bad-bg: #41231f;
+  --on-bad: #32120e;
+  --mute: #b7c7c8;
+  --mute-bg: #263336;
+  --history: var(--warn);
+  --history-bg: var(--warn-bg);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f8f5;
+  --surface: #ffffff;
+  --surface-2: #edf1ed;
+  --border: #dce3df;
+  --border-strong: #bdcbc4;
+  --text: #162824;
+  --text-dim: #425952;
+  --text-faint: #516860;
+  --accent: #00695b;
+  --on-accent: #ffffff;
+  --focus: #00695b;
+  --scrim: rgb(16 32 28 / 0.36);
+  --shadow: 0 8px 24px rgb(16 32 28 / 0.14);
+
+  --ok: #246b39;
+  --ok-bg: #e1f2e5;
+  --run: #00695b;
+  --run-bg: #d7f2e9;
+  --wait: #414f94;
+  --wait-bg: #e7ebff;
+  --warn: #825007;
+  --warn-bg: #fff0cf;
+  --bad: #a62922;
+  --bad-bg: #ffe8e5;
+  --on-bad: #ffffff;
+  --mute: #4e635b;
+  --mute-bg: #eaf0ed;
+  --history: var(--warn);
+  --history-bg: var(--warn-bg);
+}
+
+:root {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-28: 28px;
+  --lh: 1.45;
+  --fw: 400;
+  --fw-strong: 600;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  --radius: 8px;
+  --panel-radius: 14px;
+  --radius-pill: 999px;
+  --control-h: 36px;
+  --topbar-h: 58px;
+  --nav-w: 184px;
+  --nav-w-collapsed: 56px;
+  --bottombar-h: calc(60px + env(safe-area-inset-bottom));
+  --content-max: 1280px;
+
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: var(--fw) var(--fs-14) / var(--lh) var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1 {
+  letter-spacing: -0.025em;
+  font-size: var(--fs-24);
+  font-weight: var(--fw-strong);
+}
+
+h2 {
+  font-size: var(--fs-16);
+  font-weight: var(--fw-strong);
+}
+
+h3 {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-strong);
+}
+
+a {
+  text-underline-offset: 3px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--mono);
+  font-size: var(--fs-13);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--run-bg);
+  color: var(--text);
+}
+
+/* Visually hidden but read by assistive technology. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:root {
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+}
+
+/* An anchor should clear the sticky header. Applying scroll-padding to the whole
+   page also moves controls when focus returns after a filter or tab change. */
+:target {
+  scroll-margin-top: calc(var(--topbar-h) + var(--sp-3));
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+@media (max-width: 699px) {
+  :root {
+    --topbar-h: 52px;
+    --control-h: 40px;
+  }
+  :target {
+    scroll-margin-bottom: var(--bottombar-h);
+  }
+}

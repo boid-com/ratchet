@@ -1,0 +1,22 @@
+{
+  "name": "@local/ratchet",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Supervisor for unattended agent work on a git repository: agents do the work, deterministic gates decide what counts as progress.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "ratchet": "./bin/ratchet.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node test/run.mjs",
+    "test:unit": "node test/run.mjs unit",
+    "test:review": "node test/run.mjs review",
+    "test:scenarios": "node test/run.mjs scenarios",
+    "test:plugin": "node test/run.mjs plugin",
+    "test:replay": "node --test --test-concurrency=1 \"test/unit/*-replay.test.mjs\" test/unit/autonomy-flow.test.mjs"
+  }
+}

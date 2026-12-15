@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="340" viewBox="0 0 1160 340" role="img" aria-labelledby="title desc">
+ <title id="title">Watch Ratchet fix a shopping basket, in 58 seconds</title>
+ <desc id="desc">Three colorful notebooks in a green basket. A play button opens the narrated tour.</desc>
+ <defs>
+  <g id="book" stroke="#132e2a" stroke-width="3" stroke-linejoin="round">
+   <rect x="-62" y="-90" width="124" height="180" rx="9"/>
+   <path d="M-46-89V88" stroke-opacity=".42"/>
+   <rect x="-27" y="-64" width="67" height="34" rx="4" fill="#fffdf8" stroke="none"/>
+   <path d="M-18-53h49m-49 11h37" stroke-width="2"/>
+  </g>
+ </defs>
+ <rect width="1160" height="340" rx="22" fill="#112f2a"/>
+ <g font-family="system-ui, sans-serif">
+  <text x="64" y="76" font-family="ui-monospace, monospace" font-size="18" letter-spacing="2.6" fill="#87ebd0">VIDEO WALKTHROUGH</text>
+  <text x="60" y="148" font-size="49" font-weight="700" letter-spacing="-1.5" fill="#f7faf7">Did the fix work?</text>
+  <text x="63" y="198" font-size="23" fill="#c5dbd5">Follow a bug from first report to review.</text>
+  <g transform="translate(62 231)">
+   <rect width="218" height="61" rx="14" fill="#8bf0d4"/>
+   <path d="M25 19l18 11-18 11z" fill="#112f2a"/>
+   <text x="57" y="39" font-size="22" font-weight="650" fill="#112f2a">Play tour</text>
+   <text x="161" y="39" font-size="17" fill="#112f2a">0:58</text>
+  </g>
+ </g>
+ <g transform="translate(847 162)">
+  <use href="#book" transform="translate(-78 -12) rotate(-11)" fill="#8bf0d4"/>
+  <use href="#book" transform="translate(0 -36)" fill="#f8c763"/>
+  <use href="#book" transform="translate(78 -12) rotate(11)" fill="#fa8967"/>
+  <path d="M-177-6h357l-36 115q-4 13-18 13h-252q-14 0-18-13z" fill="#007962" stroke="#112f2a" stroke-width="4"/>
+  <rect x="-186" y="-18" width="376" height="29" rx="10" fill="#0ca387" stroke="#112f2a" stroke-width="4"/>
+  <path d="M-101 40v48m34-48v48m34-48v48M1 40v48m34-48v48m34-48v48m34-48v48" stroke="#a0edda" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="142" cy="90" r="52" fill="#8bf0d4" stroke="#112f2a" stroke-width="7"/>
+  <path d="M119 90l16 16 30-34" fill="none" stroke="#112f2a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+</svg>

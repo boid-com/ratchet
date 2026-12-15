@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Ratchet gate",
+    "description": "For worker runs started by the ratchet supervisor: before a turn ends it re-runs the task's check and sends the agent back with the failure, it refuses file writes to protected paths, and it gives the agent a tool for filing its report. It only steers; the supervisor decides what is accepted.",
+    "detail": "docs/DETAIL.md"
+  }
+}
