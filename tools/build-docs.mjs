@@ -19,7 +19,7 @@ const source = join(root, 'docs')
 const site = join(root, 'dist', 'docs')
 const repository = 'https://github.com/boid-com/ratchet'
 const groups = [
-  ['Start here', ['index', 'walkthrough', 'first-project']],
+  ['Start here', ['index', 'walkthrough', 'first-project', 'long-runs']],
   ['Operate', ['workspace', 'agents', 'checks', 'operations']],
   ['Build and extend', ['architecture', 'trace', 'cli', 'automation', 'development']],
   ['Reference', ['safety', 'troubleshooting', 'glossary']],
@@ -70,6 +70,13 @@ function chapter(file) {
   }
   renderer.image = function (token) {
     if (!/^assets\/[\w.-]+$/.test(token.href)) throw Error(`${file} requires a local image`)
+    // Keep the GitHub illustration intact. In the handbook each robot links
+    // to its job description and the labels stay readable on narrow phones.
+    if (file === 'agents' && token.href === 'assets/crew.webp') {
+      const crew = ['Planner', 'Worker', 'Coach', 'Verifier', 'Manager', 'Auditor']
+      const links = crew.map((name) => `<a href="${checkedHref(`#${slug(name)}`, file)}">${name}</a>`)
+      return `<span class="crew" role="group" aria-label="Choose an agent role">${links.join('')}</span>`
+    }
     return Renderer.prototype.image.call(this, token)
   }
   renderer.html = ({ text }) => escapeText(text)
@@ -85,21 +92,48 @@ for (const { file, target, anchor } of refs) {
 function navLink(page, active, label = page.title) {
   return `<a href="${page.file}.html"${active ? ' aria-current="page"' : ''}>${escapeText(label)}</a>`
 }
+// One set of cue times drives both native chapter support and the seek menu.
 function video() {
-  return `<figure class="screen"><video controls playsinline preload="metadata" poster="assets/poster.webp" width="1600" height="900" aria-label="Ratchet walkthrough">
- <source src="assets/ratchet.mp4" type="video/mp4"><track kind="captions" src="assets/ratchet.vtt" srclang="en" label="English" default>
- <a href="assets/ratchet.mp4">Download the video</a></video><figcaption>58 seconds · Synthetic narration · English captions</figcaption></figure>`
+  const cues = readFileSync(join(source, 'assets/chapters.vtt'), 'utf8')
+    .trim()
+    .split(/\r?\n\r?\n/)
+    .slice(1)
+  const options = cues.map((cue) => {
+    const [range, title] = cue.split(/\r?\n/)
+    const start = range.split(' --> ')[0]
+    const seconds = start.split(':').reduce((total, v) => total * 60 + Number(v), 0)
+    if (!Number.isFinite(seconds) || !title) throw Error('Invalid film chapter')
+    const stamp = new Date(Math.round(seconds) * 1000).toISOString().slice(14, 19)
+    return `<option value="${seconds}">${stamp} &nbsp; ${escapeText(title)}</option>`
+  })
+  return `<figure class="screen" id="film">
+ <video controls playsinline preload="metadata" poster="assets/poster.webp" width="1920" height="1080" aria-label="The Night Shift">
+ <source src="assets/ratchet.mp4" type="video/mp4">
+ <track kind="captions" src="assets/ratchet.vtt" srclang="en" label="English" default>
+ <track kind="chapters" src="assets/chapters.vtt" srclang="en" label="Chapters">
+ <a href="assets/ratchet.mp4">Download the video</a></video>
+ <figcaption class="seek" hidden><label for="scene">Jump to a scene</label>
+ <select id="scene">${options.join('')}</select><button id="play" type="button">Play scene</button></figcaption></figure>`
 }
+
 function interactive() {
-  return `<section class="example" aria-label="Try the acceptance check" hidden>
- <div class="caption">Basket / interactive example</div>
- <div class="demo-grid"><div><span>Before refresh</span><strong>3</strong></div>
- <span class="arrow" aria-hidden="true">→</span>
- <div><span>After refresh</span><strong id="quantity">1</strong></div></div>
- <p id="result" role="status">A shopper saved three notebooks. One survived the refresh. Can this change ship?</p>
- <div class="controls"><button id="action">Run the check</button>
- <button class="quiet" id="reset">Reset</button></div>
- <p class="small">A simulation in your browser. The local demo below runs a real check in Git.</p></section>`
+  return `<section class="example" id="night" aria-label="Simulate a night at the shop" hidden>
+  <div class="shift-heading"><span>Paper Co.</span><span id="time"></span></div>
+  <div class="shift-rows">
+    <div><span>Basket</span><strong id="basket"></strong></div>
+    <div><span>Delivery</span><strong id="delivery"></strong></div>
+    <div><span>Subtotal</span><strong id="subtotal"></strong></div>
+  </div>
+  <div class="handoff" role="status" aria-atomic="true">
+    <a id="actor" href="agents.html#planner">Planner</a><div id="result"></div>
+  </div>
+  <div class="controls">
+    <button id="action" type="button">Run the night shift</button>
+    <button id="skip" type="button" class="quiet">Skip to morning</button>
+    <button id="reset" type="button" class="quiet" hidden>Reset</button>
+  </div>
+  <p class="small">A simulation in your browser. Nothing runs on your repository.</p>
+ </section>`
 }
 function render(page, i) {
   const { title, file, html, toc } = page
@@ -111,17 +145,17 @@ function render(page, i) {
     .join('')
   const local = toc.map(({ id, label }) => `<a href="#${id}">${escapeText(label)}</a>`).join('')
   const extra = file === 'index' ? interactive() : file === 'walkthrough' ? video() : ''
-  const article = html.replace('</p>', `</p>${extra}`)
+  const article = html.replace('</p>', () => `</p>${extra}`)
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
 <title>${escapeText(title)} · Ratchet</title>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="style.css"><script defer src="guide.js"></script></head>
+<link rel="icon" href="assets/mark.svg"><link rel="preload" href="assets/atkinson.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"><script defer src="guide.js"></script></head>
 <body>
 <a class="skip" href="#article">Skip to content</a>
 <header><div class="bar"><a class="brand" href="index.html"><img src="assets/mark.svg" width="33" height="33" alt="">Ratchet</a><span class="version">Alpha</span>
 <button id="menu" aria-expanded="false" aria-controls="chapters">Guide</button>
-<a class="home" href="${repository}">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<a class="home" href="${repository}">GitHub</a></div></header>
 <div class="layout">
 <nav id="chapters" aria-label="Handbook"><label for="filter">Find a chapter</label>
 <input type="search" id="filter" autocomplete="off" placeholder="Search the guide">
@@ -134,16 +168,19 @@ ${nav}</nav>
 }
 
 const assets = readdirSync(join(source, 'assets'), { withFileTypes: true })
-  .filter((f) => f.isFile() && /^[\w-]+\.(svg|webp|png|mp4|vtt)$/.test(f.name))
+  .filter((f) => f.isFile() && /^[\w-]+\.(svg|webp|png|mp4|vtt|glb)$/.test(f.name))
   .map((f) => f.name)
+// The handbook and application use the same mark and local typefaces.
+const branding = ['mark.svg', 'atkinson.woff2', 'barlow.woff2', 'fonts.txt']
 const rendered = pages.map(render)
 for (const html of rendered)
   for (const [, file] of html.matchAll(/(?:href|src|poster)="assets\/([^"]+)"/g)) {
-    if (!assets.includes(file)) throw Error(`Missing asset ${file}`)
+    if (!assets.includes(file) && !branding.includes(file)) throw Error(`Missing asset ${file}`)
   }
 rmSync(site, { recursive: true, force: true })
 mkdirSync(join(site, 'assets'), { recursive: true })
 for (const f of assets) copyFileSync(join(source, 'assets', f), join(site, 'assets', f))
+for (const f of branding) copyFileSync(join(root, 'packages/web/public', f), join(site, 'assets', f))
 for (const f of ['style.css', 'guide.js']) copyFileSync(join(source, 'theme', f), join(site, f))
 for (const [i, p] of pages.entries()) writeFileSync(join(site, `${p.file}.html`), rendered[i])
 writeFileSync(join(site, '.nojekyll'), '')

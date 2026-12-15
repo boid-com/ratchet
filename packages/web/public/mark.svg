@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Ratchet">
+<rect width="64" height="64" rx="15" fill="#164942"/>
+<path fill="#fff8e7" fill-rule="evenodd" d="M11 54V11H27L30 7H39L41 12L45 14L50 13L55 21L51 25V30L54 34L49 41L42 40H25V54ZM34 18L26 22.5V31.5L34 36L42 31.5V22.5Z"/>
+<path fill="#ffbc39" d="M28 39.7H42L53 54H39Z"/>
+</svg>

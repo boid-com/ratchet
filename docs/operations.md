@@ -1,6 +1,6 @@
 # Operating a run
 
-Learn the controls during a short, attended session. A background schedule should be the last step after a successful cycle, an observed pause and a tested recovery plan.
+Coming back after a night away? Check which commit the suite covered before reading the worker logs. Then look for questions only you can answer. For the first setup, [rehearse a short run](long-runs.md#rehearse-the-schedule) before installing a background schedule.
 
 ## Read the run
 
@@ -67,7 +67,9 @@ This changes Ratchet's review status. The ledger may call the task `merged`. Ack
 ratchet timer print --interval 300
 ```
 
-Inspect the generated user service, working directory, executable, interval and environment. Confirm attempts are bounded and credentials are appropriate for that account. After testing, `timer install` registers a user schedule. `timer uninstall` removes it. Stopping a schedule does not automatically stop a running child.
+Inspect the generated user service, working directory, executable, interval and environment. Confirm attempts are bounded and credentials are appropriate for that account. If the preview is correct and you’ve decided to schedule this project, `ratchet timer install --interval 300` registers a user schedule. Check for fresh journal entries under the intended account. An interval of 300 seconds is a scheduling request. A busy supervisor can skip a cycle.
+
+To retire that schedule, use `ratchet timer uninstall`. Check `ratchet status` afterward. Removing the schedule doesn’t stop a child that’s already running.
 
 ## Upgrade a running installation
 

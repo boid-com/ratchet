@@ -1,6 +1,6 @@
 # First project
 
-Work in a disposable clone of a repository you trust. Choose a small bug, a check that fails because of that bug, and a separate regression command that is green before you begin.
+Before leaving a project running overnight, watch one task make it all the way through. Use a disposable clone of a trusted repository. Pick a bug you can reproduce and a separate regression command that already passes.
 
 ## Choose a checkout
 
@@ -98,6 +98,10 @@ git diff main...ratchet/integration
 ```
 
 A cycle can make several attempts. Watch costs, inspect the diff, and rerun your project checks. Decide separately whether to merge or publish. [Operating a run](operations.md#review-and-ship) explains what a review acknowledgment records.
+
+## Hand off to the next cycle
+
+Run `ratchet task show quantities` again. Find the attempt number, the check result and the candidate commit. If it failed, explain what the next worker should learn from that failure. If it passed, identify the new integration commit. When those answers are clear, [rehearse several cycles](long-runs.md#rehearse-the-schedule).
 
 ## Open the UI
 

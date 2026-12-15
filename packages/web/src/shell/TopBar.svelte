@@ -22,7 +22,7 @@
 
 <header class="topbar" class:history={at !== null} data-testid="topbar">
   <a class="brand" href="/" aria-label="Ratchet: all projects">
-    <span class="mark"><Icon name="logo" size={20} /></span>
+    <img class="mark" src="/mark.svg" alt="" width="30" height="30" />
     <span class="brand-word">Ratchet</span>
   </a>
 
@@ -99,16 +99,8 @@
     font-weight: var(--fw-strong);
     font-size: var(--fs-14);
   }
-  .mark {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    background: var(--accent);
-    color: var(--on-accent);
-    border-radius: var(--radius);
-  }
-  .brand-word { font-size: var(--fs-16); letter-spacing: -0.025em; }
+  .mark { flex: none; }
+  .brand-word { font: 800 22px/1 "Barlow Condensed", var(--font); }
   .brand:hover {
     text-decoration: none;
     color: var(--accent);

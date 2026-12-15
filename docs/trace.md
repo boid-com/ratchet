@@ -1,6 +1,6 @@
 # Trace a task through the supervisor
 
-Use this guide when a job appears stuck, a result looks surprising, or you need to change how Ratchet decides what to do. Start with one task and follow its evidence.
+When a worker disappears halfway through a project, follow its task ID. That ties the brief to the worker’s attempt and, if a change landed, to the commit the next worker inherited. For a view across many tasks, start with the [morning handoff](long-runs.md#the-morning-handoff).
 
 ## Follow a single change
 

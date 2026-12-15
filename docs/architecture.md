@@ -1,6 +1,24 @@
 # How Ratchet works
 
-The supervisor owns the project records and the decision to accept a candidate. The server reads those records and submits commands. The browser presents one operator's view of the run.
+A project can last weeks even if a worker only lasts ten minutes. The supervisor owns the state that connects those attempts. The browser and agents are clients of that state.
+
+## What keeps running
+
+A foreground loop or user timer starts a [supervisor cycle](../vendor/dsh-plugins/ratchet/src/tick.mjs). The cycle acquires the lock, respects pauses and halts, checks the integrity of the project records and reconciles interrupted work. It can then check the baseline, dispatch ready tasks and evaluate candidates. Planning, audits and manager reviews depend on policy and what’s due.
+
+The browser can disconnect without ending an independently scheduled run. The reverse is true too. A working dashboard doesn’t tell you that a timer is firing. Look for new journal entries.
+
+| Component | Responsibility between attempts |
+| --- | --- |
+| Goal and decisions | Keep the operator’s constraints available to each new brief. Structured mission requirements can link evidence back to passages of the approved goal. |
+| Ledger | Record task dependencies, eligibility, attempts and accepted commits. |
+| Journal | Give readers an ordered history to follow or replay after reconnecting. |
+| Runner and monitor | Start a role, observe the events it exposes and enforce limits. The worker can supply a report. The supervisor determines its outcome. |
+| Gates and receipts | Check scope and behavior. Bind the verdict to the evaluated tree. |
+| Git integration branch | Give the next task a base containing the work accepted so far. Recheck candidates if their base has changed. |
+| Operator server | Read project state, track commands and relay authorized actions. It doesn’t need to be the scheduler. |
+
+[Run the project overnight](long-runs.md) walks through a failure, a handoff and a morning review.
 
 ## One change, end to end
 
@@ -22,6 +40,7 @@ The supervisor owns the project records and the decision to accept a candidate. 
 | Commands | [Queue](../packages/server/src/commands/service.ts) | Durable requests, ordering, lock waits and recovery |
 | Shared types | [Protocol](../packages/shared/src/protocol.ts) | Validated requests and responses used on both sides |
 | Client | [Application](../packages/web/src/App.svelte) | Operator routes, interactions and responsive layout |
+| DSH status | [View plugin](../vendor/dsh-plugins/ratchet-view) | Optional read access to project status in a trusted operator conversation |
 | Demo | [Basket](../tools/sandbox/basket.ts) | Deterministic tasks and protected checks |
 
 For the complete path through the implementation, [trace one task](trace.md) from admission to integration.

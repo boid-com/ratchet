@@ -1,6 +1,12 @@
 # Troubleshooting
 
-Start with the first unexpected state. Save the task id, command outcome, integration commit and a small redacted excerpt. Never use a real job as a test fixture.
+Start with the last thing you can prove. If the worker says “finished,” look for its attempt record. If a check passed, find the commit it covered. Save the task ID, command outcome and a short redacted excerpt before trying a repair.
+
+## The agent worked all night but little changed
+
+Compare `ratchet progress --since 8` with `ratchet flow --since 90m`. Look for repeated errors, rejected patches and time spent waiting for a provider or review. Check whether new tasks actually relate to the approved goal. More attempts won’t fix a reproduction that can never pass.
+
+When most work depends on one unanswered question, review the dependency graph. A shipping decision should hold up a shipping quote. It shouldn’t hold up an unrelated quantity fix. [Read the overnight example](long-runs.md#when-the-queue-goes-quiet).
 
 ## Nothing is running
 

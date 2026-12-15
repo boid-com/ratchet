@@ -1,3 +1,15 @@
+@font-face {
+  font-family: Atkinson;
+  src: url("assets/atkinson.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Barlow;
+  src: url("assets/barlow.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
 :root {
   --paper: #fff;
   --wash: #f6f8f5;
@@ -6,9 +18,9 @@
   --rule: #dae4de;
   --accent: #00695b;
   --tint: #dcf4eb;
-  --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --mono: ui-monospace, "SF Mono", Consolas, monospace;
   color-scheme: light dark;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: Atkinson, sans-serif;
   background: var(--paper);
   color: var(--ink);
   scroll-padding-top: 98px;
@@ -48,6 +60,7 @@ button {
 button:focus-visible,
 input:focus-visible,
 a:focus-visible,
+select:focus-visible,
 summary:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
@@ -91,9 +104,9 @@ header {
   color: var(--ink);
 }
 .brand {
-  font-weight: 720;
-  font-size: 22px;
-  letter-spacing: -0.035em;
+  font:
+    800 27px / 1 Barlow,
+    sans-serif;
 }
 .version {
   font: 12px var(--mono);
@@ -124,18 +137,18 @@ aside {
   padding-block: 42px;
   overflow-y: auto;
 }
-#chapters label,
+:where(#chapters) label,
 :where(#chapters) h2,
 :where(aside) h2 {
   display: block;
   margin-bottom: 10px;
   font-weight: 660;
-  font-size: 13px;
+  font-size: 14px;
 }
 #chapters section {
   margin-top: 24px;
 }
-#chapters label {
+:where(#chapters) label {
   position: absolute;
   clip-path: inset(50%);
   width: 1px;
@@ -170,7 +183,7 @@ aside {
 }
 :where(aside) a {
   padding-left: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 :where(#chapters) a[aria-current] {
   color: var(--accent);
@@ -189,8 +202,8 @@ main {
   padding: 55px 0 42px;
 }
 article {
-  line-height: 1.72;
-  font-size: 17px;
+  line-height: 1.58;
+  font-size: 18px;
   overflow-wrap: anywhere;
 }
 article h1,
@@ -201,13 +214,17 @@ article h3 {
   text-wrap: balance;
 }
 article h1 {
-  font-size: clamp(33px, 3.35vw, 53px);
-  letter-spacing: -0.038em;
+  font:
+    800 clamp(38px, 3.9vw, 56px) / 1.06 Barlow,
+    sans-serif;
+  letter-spacing: 0;
   margin-bottom: 20px;
 }
 article h2 {
-  font-size: 28px;
-  letter-spacing: -0.025em;
+  font:
+    800 34px / 1.1 Barlow,
+    sans-serif;
+  letter-spacing: 0;
   margin-top: 49px;
 }
 article h3 {
@@ -231,6 +248,11 @@ article > p:first-of-type {
 article ul,
 article ol {
   padding-left: 26px;
+}
+article > p,
+article > ul,
+article > ol {
+  max-width: 68ch;
 }
 article li + li {
   margin-top: 8px;
@@ -297,7 +319,7 @@ article table {
   border-collapse: collapse;
   display: block;
   overflow: auto;
-  font-size: 15px;
+  font-size: 16px;
 }
 article th {
   background: var(--wash);
@@ -343,61 +365,166 @@ figcaption {
 :where(footer) a {
   color: var(--quiet);
 }
-.example {
-  margin: 32px 0 0;
-  padding: clamp(18px, 3vw, 32px);
-  background: var(--wash);
-  border-radius: 14px;
-}
-.caption {
-  font: 13px var(--mono);
-  color: var(--accent);
-}
-.demo-grid {
+.crew {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+  align-items: end;
+  background: #eeeae0;
+  padding: 12px 6px;
+  row-gap: 14px;
+  border-radius: 8px;
+}
+.crew a {
+  color: #164942;
   text-align: center;
-  align-items: center;
-  gap: 8px;
-  line-height: 1.4;
-  margin: 24px 0 12px;
+  font-weight: 650;
+  font-size: 16px;
+  text-decoration-color: #7a998c;
 }
-.demo-grid strong {
+.crew a::before,
+#actor::before {
   display: block;
-  font-size: 56px;
+  content: "";
+  aspect-ratio: 360 / 346;
+  background: url("assets/crew.webp") left top / 600% auto no-repeat;
+}
+.crew a:nth-child(2)::before,
+#actor[data-role="worker"]::before {
+  background-position-x: 20%;
+}
+.crew a:nth-child(3)::before,
+#actor[data-role="coach"]::before {
+  background-position-x: 40%;
+}
+.crew a:nth-child(4)::before,
+#actor[data-role="verifier"]::before {
+  background-position-x: 60%;
+}
+.crew a:nth-child(5)::before,
+#actor[data-role="manager"]::before {
+  background-position-x: 80%;
+}
+.crew a:nth-child(6)::before,
+#actor[data-role="auditor"]::before {
+  background-position-x: 100%;
+}
+.crew a:focus-visible {
+  outline-color: #164942;
+  outline-offset: -2px;
+}
+@media (max-width: 1190px) {
+  .crew {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.example {
+  margin: 26px 0 0;
+  padding: 0 clamp(16px, 3vw, 30px) 20px;
+  background: var(--wash);
+  border-radius: 9px;
+  border: 1px solid var(--rule);
+}
+.shift-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+  padding: 12px 0;
+  font:
+    800 30px / 1.2 Barlow,
+    sans-serif;
+}
+#time {
   font-variant-numeric: tabular-nums;
-  line-height: 1.18;
+  color: var(--accent);
 }
-.demo-grid span {
-  font-size: 14px;
+.shift-rows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 2px solid var(--ink);
+  padding: 16px 0;
+}
+.shift-rows div {
+  line-height: 1.25;
+  padding-inline: 17px;
+  border-left: 1px solid var(--rule);
+}
+.shift-rows div:first-child {
+  padding-left: 0;
+  border: 0;
+}
+.shift-rows span {
+  display: block;
   color: var(--quiet);
+  font-size: 16px;
+  margin-bottom: 5px;
 }
-.demo-grid .arrow {
-  font: 34px var(--mono);
+.shift-rows strong {
+  font-size: 19px;
+}
+[data-tone="pass"] {
   color: var(--accent);
 }
-.example[data-step="1"] #quantity {
-  color: #b2431d;
+[data-tone="wait"] {
+  color: #9a4324;
 }
-.example[data-step="3"] #quantity {
-  color: var(--accent);
+.handoff {
+  display: flex;
+  gap: clamp(14px, 2vw, 24px);
+  align-items: center;
+  margin-block: 14px 20px;
+}
+#actor {
+  flex: none;
+  width: clamp(74px, 9vw, 102px);
+  font-size: 15px;
+  background: #eeeae0;
+  text-align: center;
+  border-radius: 5px;
+  color: #164942;
+  font-weight: 650;
+  padding: 0 0 5px;
 }
 #result {
-  min-height: 3.45em;
+  line-height: 1.42;
+  padding: 0;
+  max-width: 58ch;
 }
-.controls {
+.controls,
+.seek {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  align-items: center;
+  gap: 5px;
 }
+.seek {
+  padding: 8px 0;
+  gap: 11px;
+}
+.seek select {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--quiet);
+  font: inherit;
+  font-size: 16px;
+  padding: 9px;
+  border-radius: 5px;
+  max-width: 100%;
+  flex: 1 1 235px;
+  min-width: 0;
+}
+.seek label {
+  font-size: 16px;
+}
+.seek button,
 .controls button,
 #menu {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 650;
   min-height: 44px;
-  padding: 8px 18px;
+  padding: 8px 15px;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--accent);
   color: var(--paper);
 }
@@ -406,9 +533,50 @@ figcaption {
   background: transparent;
   color: var(--accent);
 }
+.controls button:hover,
+.seek button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .example .small {
   margin-bottom: 0;
-  line-height: 1.5;
+  line-height: 1.4;
+}
+@media (max-width: 650px) {
+  .shift-rows {
+    display: block;
+    padding: 9px 0;
+  }
+  .shift-rows div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+    border: 0;
+  }
+  .shift-rows span {
+    margin: 0;
+  }
+  .shift-rows strong {
+    font-size: 16px;
+    text-align: right;
+  }
+  .controls {
+    gap: 4px;
+  }
+  .controls button {
+    padding-inline: 11px;
+  }
+  .seek label {
+    width: 100%;
+  }
+  .seek button {
+    width: 100%;
+  }
+  .handoff {
+    min-height: 10em;
+  }
 }
 @media (max-width: 1090px) {
   aside {
@@ -433,7 +601,7 @@ figcaption {
     height: 60px;
   }
   .brand {
-    font-size: 19px;
+    font-size: 24px;
     gap: 8px;
   }
   .brand img {
@@ -473,7 +641,7 @@ figcaption {
     padding-top: 32px;
   }
   article h2 {
-    font-size: 25px;
+    font-size: 30px;
     margin-top: 37px;
   }
   article {
@@ -489,7 +657,7 @@ figcaption {
     padding: 16px;
   }
   pre code {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 @media (prefers-color-scheme: dark) {
@@ -502,7 +670,7 @@ figcaption {
     --accent: #73dfc7;
     --tint: #193b35;
   }
-  .example[data-step="1"] #quantity {
+  [data-tone="wait"] {
     color: #ff9776;
   }
 }

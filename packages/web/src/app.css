@@ -1,3 +1,17 @@
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/atkinson.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/barlow.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
 /*
  * Design tokens (docs/specs/UX.md §3). Components use only these variables; no hard-coded colours.
  * Dark is the default theme; `<html data-theme="light">` switches. Every text and state foreground meets
@@ -71,7 +85,7 @@
 }
 
 :root {
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --fs-12: 12px;
   --fs-13: 13px;

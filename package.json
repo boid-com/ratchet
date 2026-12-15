@@ -2,7 +2,7 @@
   "name": "ratchet",
   "version": "0.1.0-alpha.1",
   "private": true,
-  "description": "Run coding jobs with visible progress, feedback and checked results.",
+  "description": "Ratchet manages long-running projects across coding agent sessions. It keeps the plan, checks each change and passes the work on.",
   "type": "module",
   "license": "MIT",
   "engines": {

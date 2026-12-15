@@ -54,7 +54,9 @@ npm run docs:build
 npm run docs:serve
 ```
 
-The builder emits static pages in `dist/docs/`, checks cross-references and includes the local media. It does not need access to a running project. Preview serves only the generated files over loopback.
+The builder checks cross-references and writes static pages to `dist/docs/`. Preview serves the generated files over loopback. You can test the handbook with no running project.
+
+Check both choices at the end of the night shift. Pause and restart the example, then seek to a chapter in the film with captions enabled. Keep the VTT files, transcript and player times together when editing the film. The app and handbook share a mark and locally served typefaces in [the web assets](../packages/web/public). Keep the [font licenses](../packages/web/public/fonts.txt) with those files.
 
 ## Release hygiene
 

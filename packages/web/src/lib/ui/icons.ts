@@ -8,7 +8,6 @@ function circle(cx: number, cy: number, r: number): string {
 }
 
 export const ICONS = {
-  logo: ['M3 14V7l6-4h7l5 5v7l-6 6H8', 'M4 21 17 8m-8 0h8v8'],
   message: ['M4 4h16v13H10l-6 4V4z', 'M8 9h8m-8 4h5'],
   edit: ['M4 20l1-5L17 3l4 4L9 19z', 'm14 6 4 4'],
   forward: ['M4 12h16m-6-6 6 6-6 6'],

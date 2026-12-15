@@ -1,6 +1,6 @@
 # Command reference
 
-Use the supervisor for project actions and the UI server for registration and browser access. Both ship in the same repository. They have separate help and data directories.
+Use the supervisor to run the project. Use the UI server to register that project and open the workspace. They have separate help and data directories. If you want work to continue between sessions, choose a [foreground loop or a timer](long-runs.md#rehearse-the-schedule).
 
 ## Choose the program
 

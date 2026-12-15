@@ -1,16 +1,24 @@
-# Meet Ratchet
+# What happens when you go home?
 
-Ratchet gives a coding agent a task, checks the result in a separate copy of your repository, and shows you what changed. You decide what goes into your main branch.
+Ratchet is a local supervisor for long-running coding projects. Suppose you leave it a checkout to finish by morning. It’s 1 am when a worker asks what to charge for delivery. You won’t see the question for seven hours. What could still get done?
 
-## See a check fail, then pass
+## A night at the shop
 
-A shopper puts three notebooks in a basket and refreshes the page. The basket now shows one. The task is easy to describe, and the test is precise. After a refresh, the quantity must still be three.
+Three $4 notebooks should still be in the basket after a reload, and the subtotal should be $12. Delivery needs your decision. The other jobs can proceed while you sleep.
 
-[Watch the 58-second walkthrough](walkthrough.md) or try the local example below. The demo uses scripted workers, real Git commits and executable checks. You need no account or API key.
+A worker gets stuck changing the save button. The error log gives the next worker a clue. The saved count is correct, but the shop reads it back as one. After Ratchet checks the fix, the next job can build on it. By morning you can inspect two changes and decide what to do about delivery.
+
+[Watch The Night Shift](walkthrough.md) to see the whole example in four minutes, or read [Running a project overnight](long-runs.md) for the setup.
+
+## Why the supervisor matters
+
+Ask a model to “keep going” and it can spend hours on unrelated cleanup. It might tell you it ran a test you can’t find. Ratchet keeps the goal, task limits and check results outside the conversation. That gives each new worker a starting point and gives you a way to challenge its report.
+
+You choose which agents do the work. A local worker might fix the basket. A separate verifier might try buying two different items. The [six roles](agents.md) explain what each can do. Ratchet applies the rules you configured, so a missing or weak check can still let a mistake through.
 
 ## Try it locally
 
-Use macOS or Linux with Git 2.40 or newer and Node.js 22.18 or newer. We recommend Node 24 and npm 11.
+The local demo uses a real temporary Git repository and a scripted worker. You don’t need an account or a model. Use macOS or Linux with Git 2.40 or newer and Node.js 22.18 or newer. We recommend Node 24 and npm 11.
 
 ```bash
 git clone https://github.com/boid-com/ratchet.git
@@ -19,31 +27,21 @@ npm ci
 npm run demo
 ```
 
-Open the local address printed in your terminal. The port changes between runs. Keep the terminal open. The demo uses a temporary checkout and a separate local database.
+Keep the terminal open and visit the local address it prints. The port changes between runs.
 
-1. Start with **Up next**. Choose **Edit** beside **Add a checkout button** and change the title. You have about 30 seconds before that job starts.
-2. Find **Show an empty basket** under **Recently finished**. Its check has already passed.
-3. Choose **Guide worker** on the active task. Try sending a note about a case the worker should check. The script records messages but cannot reason about them.
-4. Open **Review**, choose a result, follow **open the task**, then choose **Change** to inspect the diff.
+1. Start with **Up next**. Click **Edit** beside **Add a checkout button** and change its title. You have about 30 seconds before the job starts.
+2. Reload the page. Find the title you just saved and the completed **Show an empty basket** check.
+3. On an active task, choose **Guide worker**. The script records your note but can’t reason about it.
+4. In **Review**, open a result, follow **open the task**, then choose **Change** to inspect the diff.
 
-If the jobs finish before you try an action, stop the demo with Ctrl+C and run it again. It cleans up when stopped and closes automatically after 30 minutes. Save anything you want to keep outside the demo.
+The demo deletes its temporary data when you press Ctrl+C or after 30 minutes. Run it again if you miss the editing window.
 
 ## Before using your own code
 
-Ratchet is **alpha software**. Start with a disposable clone of a trusted repository. Agents and checks can execute commands with your account's permissions. A Git checkout separates changes, but it does not isolate your computer.
+Ratchet is **alpha software**. Agents and checks can run commands with your account’s permissions. Use a disposable clone and read [Safety and limits](safety.md). A fresh initialization delegates routine decisions unless you choose human authorization.
 
-- [First project](first-project.md) takes you from a clean branch to a reviewable change.
-- [Operator workspace](workspace.md) explains activity, edits, feedback and decisions.
-- [Safety and limits](safety.md) covers execution, credentials and network exposure.
-- [Agent integration](agents.md) describes the worker interface and permission choices.
-- [Automation](automation.md) is the shortest route for another coding agent or script.
+Begin with [one attended cycle](first-project.md). Learn how to [pause and recover](operations.md) before installing a timer. If you’re connecting another tool, follow [the automation guide](automation.md).
 
 ## Read offline
 
-After installing dependencies, run the following command from the Ratchet checkout.
-
-```bash
-npm run docs:serve
-```
-
-This builds the handbook and serves it on a free loopback port. To host the static site yourself, run `npm run docs:build` and copy the contents of `dist/docs/` to a static web server. The handbook does not need a Ratchet service or a database.
+After installing dependencies, run `npm run docs:serve` in the Ratchet checkout. To publish your own copy, run `npm run docs:build` and serve the files in `dist/docs/`. The handbook needs neither a running project nor a database.

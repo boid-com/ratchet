@@ -1,6 +1,6 @@
 # Checks and evidence
 
-A check makes a statement testable. For the basket example, the statement is “a quantity of three survives a page refresh.” The check must distinguish the broken implementation from the fixed one.
+A worker says it fixed the basket and ran the tests. Before another task builds on that change, you need to know which code it tested. Ratchet runs the configured checks itself and ties the results to the candidate.
 
 ## Start with a reproduction
 
@@ -19,6 +19,20 @@ Use a protected check file or a contract branch that adds the check. Protect set
 Ratchet prepares work separately from the main branch, collects the candidate and evaluates it against the task contract. A protected path cannot quietly become the worker's new definition of success. A scope limit bounds the intended change. Neither mechanism is an operating-system sandbox.
 
 Review the attempt's check output and the recorded commit. A receipt describes that candidate. New work on top may need new checks. When independent verification is enabled, a verifier can suggest a counterexample. Ratchet reruns the probe before relying on it.
+
+## Different jobs need different proof
+
+A role tells you who is responsible. A task profile tells Ratchet which changes a worker may make and what the result has to demonstrate. These are the [three profiles in the implementation](../vendor/dsh-plugins/ratchet/src/profiles.mjs).
+
+| Profile | Example | What to look for |
+| --- | --- | --- |
+| `builder` | Restore a saved basket. | The reproduction fails on the baseline and passes on the candidate. The configured regression schedule applies. |
+| `refactorer` | Remove duplicate subtotal calculations. | The targeted health problem goes away and the full suite passes on the same candidate. Check that tests detect deliberately introduced errors in the changed code. The worker can’t edit the tests. |
+| `test-steward` | Catch a reload that drops every item after the first. | A scoped test catches the planted defect, the correct version passes and the full suite stays green. A rewrite must retain coverage of the planted defects the previous tests caught. |
+
+For example, a test that counts rows can miss a quantity changing from three to one. Plant that exact mistake and run the test. If it still passes, you’ve found a gap. The [quality specification](../vendor/dsh-plugins/ratchet/docs/QUALITY.md) explains the controls and limits.
+
+The optional maintenance steward is supervisor code. It turns measured findings into proposed maintenance work. The test steward is a profile for a worker carrying out a particular task.
 
 ## Know which suite passed
 

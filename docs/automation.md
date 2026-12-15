@@ -1,6 +1,8 @@
 # Automation guide
 
-An external controller needs a project identity, a capability check, a read cursor and a way to reconcile incomplete requests. Read state first. Treat actions that spend money, grant permissions or publish changes as explicit operator decisions.
+A controller can disconnect halfway through a run. On reconnect, it should be able to tell which project it reached, how far it read and whether the last command took effect. Save the project identity, journal cursor and command receipts together.
+
+Ratchet already has a scheduler. If a timer drives the run, start by observing it. Don’t add a second loop that issues `tick` every time a worker goes quiet. [Running a project overnight](long-runs.md) explains the difference between an idle tick and a blocked project.
 
 ## Establish the contract
 

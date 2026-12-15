@@ -2,6 +2,12 @@
 
 **Ratchet is alpha software.** It can run commands and change files. Use a disposable clone of a trusted project, restrict the account that runs it and keep a recovery path. Read the [MIT license](../LICENSE) for the warranty and liability terms.
 
+## Before leaving the keyboard
+
+A bad command can do more damage in an unattended loop. Check which account will run the timer, what that account can read and where it can write. Set time and retry limits before starting. Try a pause and verify that no new attempts start. Record how to stop the schedule from another terminal.
+
+Keep a backup of the repository and project state. If you can’t tell which worker is running or what it can reach, stay with the first run. [Rehearse the schedule](long-runs.md#rehearse-the-schedule) in a disposable checkout.
+
 ## Authorization
 
 A fresh CLI initialization uses project authorization unless you choose otherwise. Project authorization lets configured automation make more decisions about plans and test repairs. The supervisor still evaluates the candidate. A reviewer can be wrong, and an incomplete check can pass.

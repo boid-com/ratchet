@@ -1,17 +1,21 @@
 # Glossary
 
-These terms separate what a worker tried, what the project verified and what a person chose to release.
+A project can have many tasks. It can take several attempts to finish one task, and a single supervisor cycle may handle several attempts.
 
 ## Work
 
 | Term | Meaning |
 | --- | --- |
+| Supervisor | The program that owns the project records, selects eligible work and checks results across agent sessions. |
+| Mission | An approved goal tracked through requirements and the evidence for them. |
 | Goal | The approved outcome, constraints and exclusions for one project. |
 | Task | A bounded piece of work with an observable acceptance condition. |
 | Attempt | One worker's try at a task. A retry gets its own record. |
 | Tick | One supervisor cycle. It can choose work, run checks, recover interrupted work or remain idle. |
 | Runner | Configuration describing how to invoke a program. |
 | Role | The responsibility assigned to a runner, such as worker or verifier. |
+| Profile | The kind of work a task requires and the proof it must supply. See [task profiles](checks.md#different-jobs-need-different-proof). |
+| Tier | A position on the configured worker retry ladder. |
 | Brief | The instructions and relevant context for a single attempt. |
 | Guidance | An operator message for a task or role. |
 
