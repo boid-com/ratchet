@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.DS_Store
+*.log
+.env
+.env.*
+coverage/
+test-results/
+playwright-report/
+.vite/
+.svelte-kit/
+.ratchet/
+var/
