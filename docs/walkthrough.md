@@ -1,8 +1,8 @@
-# The Night Shift
+# Simple · The Night Shift
 
 You run an online stationery shop. A customer puts three notebooks in her basket. She refreshes the page and two of them disappear. How do you get that fixed while you’re away, and how will you know it worked?
 
-[Download the film](assets/ratchet.mp4) · [English captions](assets/ratchet.vtt) · [Run the local demo](index.md#try-it-locally)
+[Watch Detailed](detailed.md) to follow a run through the supervisor. You can also [download Simple](assets/ratchet.mp4) · [English captions](assets/ratchet.vtt) · [Run the local demo](index.md#try-it-locally)
 
 This three-minute film uses an AI-generated voice. The overnight story is fictional. At 2:36 you’ll see the real [operator workspace](workspace.md) running the scripted demo.
 

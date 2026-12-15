@@ -12,7 +12,7 @@ npm run build
 npm start -- --host 127.0.0.1 --require-login
 ```
 
-The server reads TypeScript via Node's type stripping. Keep server syntax compatible with that runtime. For an isolated example, use `npm run demo` instead of registering a real project.
+The server reads TypeScript via Node's type stripping. Keep server syntax compatible with that runtime. For an isolated example, use `npm run demo` instead of registering a real project. `npm run trace` runs the supervisor end to end without a browser. Its [test](../tools/test/trace.test.ts) fails if the run described in the README and the [Detailed explainer](detailed.md) stops being true.
 
 ## Check a change
 
@@ -56,7 +56,7 @@ npm run docs:serve
 
 The builder checks cross-references and writes static pages to `dist/docs/`. Preview serves the generated files over loopback. You can test the handbook with no running project.
 
-Check both choices at the end of the night shift. Pause and restart the example, then seek to a chapter in the film with captions enabled. Keep the VTT files, transcript and player times together when editing the film. The app and handbook share a mark and locally served typefaces in [the web assets](../packages/web/public). Keep the [font licenses](../packages/web/public/fonts.txt) with those files.
+Check both choices at the end of the night shift. Pause and restart the example, then seek to a chapter in each film with captions enabled. Keep the VTT files, transcript and player times together when editing the film. The app and handbook share a mark and locally served typefaces in [the web assets](../packages/web/public). Keep the [font licenses](../packages/web/public/fonts.txt) with those files.
 
 ## Release hygiene
 

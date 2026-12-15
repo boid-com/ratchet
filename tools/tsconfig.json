@@ -6,6 +6,7 @@
   },
   "include": [
     "demo.ts",
+    "trace.ts",
     "sandbox/**/*.ts",
     "fixtures/**/*.ts",
     "budgets/**/*.ts",

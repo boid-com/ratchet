@@ -7,7 +7,7 @@ import { locked } from './cli-lock.mjs'
 import { sleep } from './clock.mjs'
 import { discoveryArtifact } from './discovery.mjs'
 import { doctorText, runDoctor } from './doctor.mjs'
-import { DEFAULT_SOURCE_PROFILE, setupDsh } from './dshsetup.mjs'
+import { DEFAULT_SOURCE_PROFILE, refreshDshPlugins, setupDsh } from './dshsetup.mjs'
 import { EXIT, RatchetError, isRatchetError } from './errors.mjs'
 import { checkGitVersion } from './git.mjs'
 import { declaredJobs } from './jobs.mjs'
@@ -354,6 +354,15 @@ export async function cmdServe(cli) {
 export async function cmdDshSetup(cli) {
   const ctx = await open(cli)
   return locked(cli, ctx, {}, () => {
+    if (cli.options['refresh-plugins']) {
+      if (['from-profile', 'provider', 'model'].some((key) => cli.options[key] !== undefined)) {
+        throw usage('--refresh-plugins cannot change a profile or model')
+      }
+      const result = refreshDshPlugins(ctx, { withPlugins: cli.options['with-plugin'] ?? [], cwd: cli.cwd })
+      if (result.changed) humanAction(cli, ctx, { action: 'dsh.refresh-plugins', ids: result.ids })
+      cli.print(result, [result.changed ? 'Updated worker plugin paths.' : 'Worker plugin paths are current.'])
+      return EXIT.OK
+    }
     const done = setupDsh(ctx, {
       fromProfile: cli.options['from-profile'] ?? DEFAULT_SOURCE_PROFILE,
       provider: cli.options.provider ?? null,

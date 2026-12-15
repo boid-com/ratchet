@@ -16,6 +16,7 @@
     "dev": "node tools/dev.mjs",
     "build": "npm run build -w @ratchet-ui/web",
     "demo": "npm run build && node tools/demo.ts",
+    "trace": "node tools/trace.ts",
     "docs:build": "node tools/build-docs.mjs",
     "docs:serve": "npm run docs:build && node tools/serve-docs.mjs",
     "ratchet": "node vendor/dsh-plugins/ratchet/bin/ratchet.mjs",

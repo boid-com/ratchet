@@ -344,6 +344,39 @@ function resolvePlugin(given, cwd) {
 }
 
 /**
+ * Move an existing generated overlay to this installation without re-importing a profile.
+ * The CLI holds the supervisor lock and has verified the seals. Preserve every other byte,
+ * including provider rows, a pinned model, startup injections and custom worker options.
+ */
+export function refreshDshPlugins(ctx, { withPlugins = [], cwd = process.cwd() } = {}) {
+  const overlay = ctx.paths.dshOverlay()
+  if (!ctx.integrity.covers(overlay) || fileType(overlay) !== 'file') {
+    throw new RatchetError('E_PRECONDITION_DSH_OVERLAY', 'A sealed worker overlay is required. Run ratchet dsh setup first.')
+  }
+  const original = readText(overlay)
+  const replacements = new Map([[GATE_ROW_ID, resolvePlugin(gatePluginFile(), cwd)]])
+  for (const given of withPlugins) {
+    const file = resolvePlugin(given, cwd)
+    const id = pluginRowId(file, new Set())
+    if (replacements.has(id)) throw new RatchetError('E_USAGE_DSH', 'Each plugin directory name must be unique.')
+    replacements.set(id, file)
+  }
+  // Match only complete insert headers written by buildOverlay. A missing or ambiguous
+  // match cancels the whole update before writing any of the requested paths.
+  const lines = original.split('\n')
+  for (const [id, file] of replacements) {
+    const rows = lines.flatMap((line, i) => line === '    - id: ' + id && lines[i - 1] === '- insert:' ? [i + 1] : [])
+    if (rows.length !== 1 || !/^      name: "(?:[^"\\]|\\.)*"$/.test(lines[rows[0]])) {
+      throw new RatchetError('E_PRECONDITION_DSH_OVERLAY', 'Expected exactly one generated entry for ' + id + '.')
+    }
+    lines[rows[0]] = '      name: ' + JSON.stringify(file)
+  }
+  const next = lines.join('\n')
+  if (next !== original) ctx.integrity.write(overlay, next)
+  return { changed: next !== original, configChanged: false, pluginFile: replacements.get(GATE_ROW_ID), ids: [...replacements.keys()] }
+}
+
+/**
  * Generate the worker overlay and add the runner `local` (`ratchet dsh setup`). The caller holds the
  * supervisor lock. Everything is checked before anything is written; the overlay is written first and
  * the configuration second, both through the sealed-write helper, so the manifest covers the overlay

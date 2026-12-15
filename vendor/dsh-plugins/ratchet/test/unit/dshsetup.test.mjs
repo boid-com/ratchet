@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { isAbsolute, join } from 'node:path'
+import { dirname, isAbsolute, join } from 'node:path'
 import { after, describe, test } from 'node:test'
 import { initConfig, loadConfig } from '../../src/config.mjs'
 import { createContext } from '../../src/context.mjs'
 import {
-  DEFAULT_SOURCE_PROFILE, DSH_RUNNER_NAME, GATE_KILL_GRACE_MS, WORKER_PROFILE, buildOverlay, dshHome, findRows, gatePluginFile, rowKeys, setupDsh, sliceRows,
+  DEFAULT_SOURCE_PROFILE, DSH_RUNNER_NAME, GATE_KILL_GRACE_MS, WORKER_PROFILE, buildOverlay, dshHome, findRows, gatePluginFile, refreshDshPlugins, rowKeys, setupDsh, sliceRows,
 } from '../../src/dshsetup.mjs'
 import { exitCodeFor } from '../../src/errors.mjs'
 import { cleanEnv, cleanup, makeProject } from '../helpers/unit-project.mjs'
@@ -260,6 +260,39 @@ describe('dshsetup: ratchet dsh setup (sections 12.2 and 9.6)', () => {
     assert.equal(next.integrity.verify().ok, true)
     writeFileSync(done.overlay, `${overlay}- id: sandbox-policy\n  disabled: true\n`)
     assert.deepEqual(next.integrity.verify().paths, ['dsh/worker.patch.yml'], 'an edited overlay is an integrity violation')
+  })
+
+  test('refreshing plugin paths preserves sealed provider rows, pinned model and the rest of the runner', async () => {
+    const { ctx, plugin } = await project()
+    const extra = join(tmp(), 'helper', 'index.js')
+    const moved = join(tmp(), 'helper', 'index.js')
+    for (const file of [extra, moved]) {
+      mkdirSync(dirname(file))
+      writeFileSync(file, '')
+    }
+    const { overlay } = setupDsh(ctx, { pluginFile: plugin, provider: 'fixed', model: 'keep', withPlugins: [extra] })
+    const config = JSON.parse(readFileSync(ctx.paths.config(), 'utf8'))
+    config.runners.local.followModel = null
+    ctx.integrity.writeJson(ctx.paths.config(), config)
+    const before = readFileSync(overlay, 'utf8')
+    assert.throws(() => refreshDshPlugins(ctx, { withPlugins: [plugin] }), { code: 'E_PRECONDITION_DSH_OVERLAY' })
+    assert.equal(readFileSync(overlay, 'utf8'), before)
+    const done = refreshDshPlugins(ctx, { withPlugins: [dirname(moved)] })
+    assert.equal(done.changed, true)
+    assert.equal(readFileSync(overlay, 'utf8'), before.replace(plugin, gatePluginFile()).replace(extra, moved))
+    assert.deepEqual(JSON.parse(readFileSync(ctx.paths.config(), 'utf8')), config)
+    assert.equal(refreshDshPlugins(ctx).changed, false)
+    assert.equal(ctx.integrity.verify().ok, true)
+  })
+
+  test('an absent or ambiguous overlay cannot be refreshed', async () => {
+    const { ctx, plugin } = await project()
+    assert.throws(() => refreshDshPlugins(ctx), { code: 'E_PRECONDITION_DSH_OVERLAY' })
+    const { overlay } = setupDsh(ctx, { pluginFile: plugin })
+    const duplicate = readFileSync(overlay, 'utf8').repeat(2)
+    ctx.integrity.write(overlay, duplicate)
+    assert.throws(() => refreshDshPlugins(ctx), { code: 'E_PRECONDITION_DSH_OVERLAY' })
+    assert.equal(readFileSync(overlay, 'utf8'), duplicate)
   })
 
   test('never opens the credentials store and copies no secret', async () => {

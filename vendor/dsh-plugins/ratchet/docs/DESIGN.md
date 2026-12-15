@@ -1530,6 +1530,8 @@ DSH only warns when an overlay plugin fails to load. With `requireCleanStart` (d
 The overlay is covered by the integrity manifest.
 
 
+After moving a release, `ratchet dsh setup --refresh-plugins` updates only the existing gate entry in the sealed overlay. Pass `--with-plugin PATH` to relocate an existing helper with a matching directory name. The CLI verifies the seal under the supervisor lock and leaves provider rows, model settings and runner configuration intact. A missing or ambiguous generated entry cancels the update.
+
 **Following the chat's model.** A model host that serves one model at a time swaps models whenever two clients ask for different ones; in the first overnight run the operator's chat and the workers alternated every few minutes and each swap cost about a minute of loading. A `dsh` runner with `"followModel": "<profile>"` therefore uses that DSH profile's model as it is at each start: ratchet copies the profile's `agent-default-model` rows (nothing else) into `follow-model.patch.yml` in the run's I/O directory and passes it after the configured patches, so it wins. A change of the chat's model in the DSH app reaches the next run without `dsh setup` or `trust`. When the profile cannot be read or names no model, the run uses the configured patches alone and the supervisor logs a warning. `ratchet dsh setup` sets `followModel` to `--from-profile` (default `desktop`); the model row in the overlay is then only the fallback. `"followModel": null` (the default for a hand-written runner) pins the overlay's model.
 
 ### 12.3 The plugin: `ratchet-gate`

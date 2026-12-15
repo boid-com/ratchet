@@ -201,6 +201,8 @@ usage: ratchet <command> [--repo <dir>] [--state <dir>] [--json] [--wait <sec>] 
                                      feedback dispose <id> --as no-action --reason "…" | --as task --task <id>
   dsh setup [--from-profile NAME] [--provider ROUTE --model ID] [--with-plugin PATH]...
                                      generate the DSH worker overlay and the runner "local"
+  dsh setup --refresh-plugins [--with-plugin PATH]...
+                                     update existing plugin paths and preserve runner settings
   help | version                     usage; version --json adds the release commit and the capabilities
 
 exit codes: 0 success, 1 internal error, 2 halted or paused, 3 refused (nothing changed),
@@ -541,7 +543,7 @@ const COMMANDS = Object.freeze({
   'timer print': { options: { interval: 'value' }, min: 0, max: 0, run: cmdTimer },
   'timer install': { options: { interval: 'value' }, min: 0, max: 0, run: cmdTimer },
   'timer uninstall': { options: { interval: 'value' }, min: 0, max: 0, run: cmdTimer },
-  'dsh setup': { options: { 'from-profile': 'value', provider: 'value', model: 'value', 'with-plugin': 'list' }, min: 0, max: 0, run: cmdDshSetup },
+  'dsh setup': { options: { 'refresh-plugins': 'flag', 'from-profile': 'value', provider: 'value', model: 'value', 'with-plugin': 'list' }, min: 0, max: 0, run: cmdDshSetup },
   help: { options: {}, min: 0, max: Infinity, run: cmdHelp },
   version: { options: {}, min: 0, max: 0, run: cmdVersion },
 })

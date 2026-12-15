@@ -36,7 +36,9 @@ Inside a managed repository, the examples below assume the [shell function](firs
 
 Use `goal set --file PATH --approve` to record an approved goal. Use `config show KEY` to check a setting and `config set KEY JSON` to change it. `config set --file PATH` replaces the entire configuration. Inspect the full input before applying it.
 
-`dsh setup` writes a worker patch and local runner. `doctor` checks the project and may execute setup and regression commands. `canary` tests a configured verifier. Both can have costs.
+`dsh setup` writes a worker patch and local runner. After moving Ratchet, run `dsh setup --refresh-plugins` with the new CLI. It updates the existing sealed gate path and keeps the provider and model settings. If an extra plugin moved too, pass `--with-plugin /new/path/to/plugin` with the same directory name. Ratchet refuses missing or ambiguous entries before making any changes.
+
+`doctor` checks the project and may execute setup and regression commands. `canary` tests a configured verifier. Both can have costs.
 
 ## Work with tasks
 

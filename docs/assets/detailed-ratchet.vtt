@@ -1,0 +1,256 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.200 line:3%
+Leave a coding agent alone overnight
+
+00:00:02.200 --> 00:00:04.820 line:3%
+and three things go wrong.
+
+00:00:04.820 --> 00:00:06.340 line:3%
+It says the tests pass,
+
+00:00:06.340 --> 00:00:07.840 line:3%
+but it ran them itself,
+
+00:00:07.840 --> 00:00:09.540 line:3%
+and it could rewrite them.
+
+00:00:09.540 --> 00:00:11.440 line:3%
+Its plan lives in a context window,
+
+00:00:11.440 --> 00:00:12.960 line:3%
+and ends with the session.
+
+00:00:12.960 --> 00:00:14.200 line:3%
+And when it needs a decision
+
+00:00:14.200 --> 00:00:15.780 line:3%
+from you at one in the morning,
+
+00:00:15.780 --> 00:00:18.010 line:3%
+everything stops until you wake up.
+
+00:00:18.567 --> 00:00:20.047 line:3%
+Ratchet takes those jobs away
+
+00:00:20.047 --> 00:00:21.287 line:3%
+from the agent.
+
+00:00:21.287 --> 00:00:24.307 line:3%
+It's a supervisor: ordinary code, no model,
+
+00:00:24.307 --> 00:00:25.767 line:3%
+running on your machine.
+
+00:00:25.767 --> 00:00:27.687 line:3%
+It keeps the tasks, the checks,
+
+00:00:27.687 --> 00:00:29.547 line:3%
+and a Git branch.
+
+00:00:29.547 --> 00:00:31.887 line:3%
+Agents are processes it starts and stops.
+
+00:00:31.887 --> 00:00:33.127 line:3%
+They write code.
+
+00:00:33.127 --> 00:00:34.437 line:3%
+It decides what's kept.
+
+00:00:35.000 --> 00:00:36.100 line:3%
+Here's a real run,
+
+00:00:36.100 --> 00:00:38.660 line:3%
+with a script standing in for the model.
+
+00:00:38.660 --> 00:00:40.080 line:3%
+Every task has a check,
+
+00:00:40.080 --> 00:00:41.660 line:3%
+which is just a command.
+
+00:00:41.660 --> 00:00:43.680 line:3%
+Before any agent sees the task,
+
+00:00:43.680 --> 00:00:45.020 line:3%
+Ratchet runs it on the current code,
+
+00:00:45.020 --> 00:00:46.740 line:3%
+and it has to fail.
+
+00:00:46.740 --> 00:00:49.040 line:3%
+If it passes, there's nothing to prove,
+
+00:00:49.040 --> 00:00:50.530 line:3%
+and the task is refused.
+
+00:00:51.100 --> 00:00:52.300 line:3%
+The first worker,
+
+00:00:52.300 --> 00:00:54.480 line:3%
+in a throwaway copy of the repo,
+
+00:00:54.480 --> 00:00:57.480 line:3%
+rewrote the test and reported success.
+
+00:00:57.480 --> 00:00:59.120 line:3%
+Ratchet doesn't read reports.
+
+00:00:59.120 --> 00:01:01.180 line:3%
+It builds the commit itself,
+
+00:01:01.180 --> 00:01:02.360 line:3%
+restores the protected test,
+
+00:01:02.360 --> 00:01:04.860 line:3%
+and runs the check on a clean checkout.
+
+00:01:04.860 --> 00:01:05.740 line:3%
+It fails,
+
+00:01:05.740 --> 00:01:08.080 line:3%
+and that output goes into the next brief.
+
+00:01:08.080 --> 00:01:10.440 line:3%
+A timeout or a crash is undetermined,
+
+00:01:10.440 --> 00:01:11.510 line:3%
+never a pass.
+
+00:01:12.067 --> 00:01:13.367 line:3%
+The second attempt passes
+
+00:01:13.367 --> 00:01:15.867 line:3%
+the check and the regression suite.
+
+00:01:15.867 --> 00:01:17.847 line:3%
+Ratchet writes a receipt for that exact tree,
+
+00:01:17.847 --> 00:01:20.207 line:3%
+and moves the integration branch forward.
+
+00:01:20.207 --> 00:01:22.467 line:3%
+The next task starts from there.
+
+00:01:22.467 --> 00:01:23.607 line:3%
+The branch only moves
+
+00:01:23.607 --> 00:01:26.117 line:3%
+onto commits that passed, hence the name.
+
+00:01:26.700 --> 00:01:29.260 line:3%
+A check can still be gamed.
+
+00:01:29.260 --> 00:01:30.440 line:3%
+The next worker hard-coded
+
+00:01:30.440 --> 00:01:32.260 line:3%
+the value the test expects.
+
+00:01:32.260 --> 00:01:33.860 line:3%
+So you can add a reviewer:
+
+00:01:33.860 --> 00:01:35.500 line:3%
+a second model that never sees
+
+00:01:35.500 --> 00:01:37.160 line:3%
+the worker's transcript.
+
+00:01:37.160 --> 00:01:38.800 line:3%
+Its opinion doesn't count.
+
+00:01:38.800 --> 00:01:40.720 line:3%
+It has to return a command that fails,
+
+00:01:40.720 --> 00:01:42.080 line:3%
+and Ratchet runs it.
+
+00:01:42.080 --> 00:01:43.240 line:3%
+This one reproduced,
+
+00:01:43.240 --> 00:01:45.610 line:3%
+and became a hidden check for the retry.
+
+00:01:46.167 --> 00:01:48.907 line:3%
+On Ratchet's first overnight run,
+
+00:01:48.907 --> 00:01:50.487 line:3%
+waiting for a person cost seventeen
+
+00:01:50.487 --> 00:01:52.587 line:3%
+of thirty-eight hours.
+
+00:01:52.587 --> 00:01:55.727 line:3%
+So a question now holds only its own task.
+
+00:01:55.727 --> 00:01:57.647 line:3%
+Here, one task waited for the owner
+
+00:01:57.647 --> 00:02:00.467 line:3%
+while the other two went ahead.
+
+00:02:00.467 --> 00:02:02.207 line:3%
+Retries climb a ladder you set,
+
+00:02:02.207 --> 00:02:04.767 line:3%
+so a local model can do most of the work,
+
+00:02:04.767 --> 00:02:05.827 line:3%
+with a frontier model
+
+00:02:05.827 --> 00:02:07.867 line:3%
+for review and the hard cases.
+
+00:02:07.867 --> 00:02:09.707 line:3%
+And with pipelining on,
+
+00:02:09.707 --> 00:02:11.207 line:3%
+the worker starts the next task
+
+00:02:11.207 --> 00:02:12.917 line:3%
+while a review runs.
+
+00:02:13.467 --> 00:02:15.887 line:3%
+It's all plain files and Git refs,
+
+00:02:15.887 --> 00:02:18.727 line:3%
+so a new worker, or a restart after a crash,
+
+00:02:18.727 --> 00:02:20.067 line:3%
+picks up from the record.
+
+00:02:20.067 --> 00:02:21.967 line:3%
+By morning there's a branch to diff,
+
+00:02:21.967 --> 00:02:23.427 line:3%
+a receipt for every commit,
+
+00:02:23.427 --> 00:02:25.387 line:3%
+and one question for you.
+
+00:02:25.387 --> 00:02:26.047 line:3%
+Ratchet never writes
+
+00:02:26.047 --> 00:02:28.207 line:3%
+to your branches and never pushes,
+
+00:02:28.207 --> 00:02:29.617 line:3%
+so the merge is yours.
+
+00:02:30.167 --> 00:02:31.027 line:3%
+It's alpha,
+
+00:02:31.027 --> 00:02:33.447 line:3%
+and only as good as the checks you give it.
+
+00:02:33.447 --> 00:02:34.907 line:3%
+The demo runs this supervisor
+
+00:02:34.907 --> 00:02:37.487 line:3%
+with a scripted worker: no model,
+
+00:02:37.487 --> 00:02:38.687 line:3%
+no account.
+
+00:02:38.687 --> 00:02:40.277 line:3%
+npm run demo.

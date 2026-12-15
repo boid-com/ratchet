@@ -8,7 +8,7 @@ Three $4 notebooks should still be in the basket after a reload, and the subtota
 
 A worker gets stuck changing the save button. The error log gives the next worker a clue. The saved count is correct, but the shop reads it back as one. After Ratchet checks the fix, the next job can build on it. By morning you can inspect two changes and decide what to do about delivery.
 
-[Watch The Night Shift](walkthrough.md) to see the whole example in three minutes, or read [Running a project overnight](long-runs.md) for the setup.
+Watch [Simple · The Night Shift](walkthrough.md) (3:00) for the shop story or [Detailed · Inside the supervisor](detailed.md) (2:43) for the actual checks and journal. See [Running a project overnight](long-runs.md) for setup.
 
 ## Why the supervisor matters
 
@@ -28,6 +28,8 @@ npm run demo
 ```
 
 Keep the terminal open and visit the local address it prints. The port changes between runs.
+
+For the same supervisor without a browser, `npm run trace` prints one run in about 20 seconds: a refused task, a rewritten test put back, a hard-coded answer caught by a reviewer and one question that holds one task. [The film](walkthrough.md) follows that run.
 
 1. Start with **Up next**. Click **Edit** beside **Add a checkout button** and change its title. You have about 30 seconds before the job starts.
 2. Reload the page. Find the title you just saved and the completed **Show an empty basket** check.

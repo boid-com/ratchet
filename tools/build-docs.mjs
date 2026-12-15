@@ -20,7 +20,7 @@ const source = join(root, 'docs')
 const site = join(root, 'dist', 'docs')
 const repository = 'https://github.com/boid-com/ratchet'
 const groups = [
-  ['Start here', ['index', 'walkthrough', 'first-project', 'long-runs']],
+  ['Start here', ['index', 'walkthrough', 'detailed', 'first-project', 'long-runs']],
   ['Operate', ['workspace', 'agents', 'checks', 'operations']],
   ['Build and extend', ['architecture', 'trace', 'cli', 'automation', 'development']],
   ['Reference', ['safety', 'troubleshooting', 'glossary']],
@@ -95,8 +95,9 @@ function navLink(page, active, label = page.title) {
   return `<a href="${page.file}.html"${active ? ' aria-current="page"' : ''}>${escapeText(label)}</a>`
 }
 // One set of cue times drives both native chapter support and the seek menu.
-function video() {
-  const cues = readFileSync(join(source, 'assets/chapters.vtt'), 'utf8')
+function video({ file, title }) {
+  const prefix = file === 'detailed' ? 'detailed-' : ''
+  const cues = readFileSync(join(source, `assets/${prefix}chapters.vtt`), 'utf8')
     .trim()
     .split(/\r?\n\r?\n/)
     .slice(1)
@@ -109,11 +110,11 @@ function video() {
     return `<option value="${seconds}">${stamp} &nbsp; ${escapeText(title)}</option>`
   })
   return `<figure class="screen" id="film">
- <video controls playsinline preload="metadata" poster="assets/poster.webp" width="1920" height="1080" aria-label="The Night Shift">
- <source src="assets/ratchet.mp4" type="video/mp4">
- <track kind="captions" src="assets/ratchet.vtt" srclang="en" label="English" default>
- <track kind="chapters" src="assets/chapters.vtt" srclang="en" label="Chapters">
- <a href="assets/ratchet.mp4">Download the video</a></video>
+ <video controls playsinline preload="metadata" poster="assets/${prefix}poster.webp" width="1920" height="1080" aria-label="${escapeText(title)}">
+ <source src="assets/${prefix}ratchet.mp4" type="video/mp4">
+ <track kind="captions" src="assets/${prefix}ratchet.vtt" srclang="en" label="English" default>
+ <track kind="chapters" src="assets/${prefix}chapters.vtt" srclang="en" label="Chapters">
+ <a href="assets/${prefix}ratchet.mp4">Download the video</a></video>
  <figcaption class="seek" hidden><label for="scene">Jump to a scene</label>
  <select id="scene">${options.join('')}</select><button id="play" type="button">Play scene</button></figcaption></figure>`
 }
@@ -177,7 +178,7 @@ function render(page, i) {
     )
     .join('')
   const local = toc.map(({ id, label }) => `<a href="#${id}">${escapeText(label)}</a>`).join('')
-  const extra = file === 'index' ? interactive() : file === 'walkthrough' ? video() : ''
+  const extra = file === 'index' ? interactive() : ['walkthrough', 'detailed'].includes(file) ? video(page) : ''
   const article = html.replace('</p>', () => `</p>${extra}`)
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

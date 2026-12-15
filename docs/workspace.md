@@ -6,7 +6,7 @@ Start on **Now**. If you’ve been away, read **Recently finished** before openi
 
 ## Your first five minutes back
 
-Look for a decision that’s holding up other work. In [the shop example](walkthrough.md), you can let the team keep working on prices while you decide how to handle delivery. If you choose free pickup only, check that the next brief and its tests agree with that decision. An old test for a shipping fee would send the next worker in the wrong direction.
+Look for a decision that’s holding up other work. In [the shop example](long-runs.md#when-the-queue-goes-quiet), you can let the team keep working on prices while you decide how to handle delivery. If you choose free pickup only, check that the next brief and its tests agree with that decision. An old test for a shipping fee would send the next worker in the wrong direction.
 
 If no action is needed, compare the last accepted change with the last passing suite. [Operating a run](operations.md) includes the equivalent terminal commands.
 

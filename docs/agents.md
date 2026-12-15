@@ -10,7 +10,7 @@ Ratchet calls the responsibility a **role**. A **runner** is a named configurati
 
 ## Six jobs on one project
 
-Take the shop in [The Night Shift](walkthrough.md). Here’s what each role contributes and what authority it has.
+Follow the shop in [Simple](walkthrough.md) and [Detailed](detailed.md) to see how each role contributes and where its authority ends.
 
 ### Planner
 
