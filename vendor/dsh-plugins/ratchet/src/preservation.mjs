@@ -86,11 +86,13 @@ export async function preservationStep(ctx, { task, cwd, changed = [], signal = 
 
   /** Plant a text in a file for one run of a command within the planted limit, then put the file back. */
   const runPlanted = async (path, text, { cmd, timeoutSec }) => {
+    const check = () => runStep(ctx, { cmd, timeoutSec: plantedTimeoutSec(cleanMs.get(cmd) ?? 0, timeoutSec), cwd, signal })
+    if (ctx.gateInputs) return ctx.gateInputs.withMutation(cwd, path, text, check)
     const file = join(cwd, path)
     const original = readFileSync(file)
     writeFileSync(file, text)
     try {
-      return await runStep(ctx, { cmd, timeoutSec: plantedTimeoutSec(cleanMs.get(cmd) ?? 0, timeoutSec), cwd, signal })
+      return await check()
     } finally {
       writeFileSync(file, original)
     }

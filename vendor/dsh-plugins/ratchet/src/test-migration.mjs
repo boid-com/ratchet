@@ -299,7 +299,7 @@ export async function validateTestMigrations(ctx, { cwd, candidate, base = null,
       rmSync(dir, { recursive: true, force: true })
     }
   } catch (error) {
-    if (isRatchetError(error, 'E_INTEGRITY_VIOLATION') || isRatchetError(error, 'E_GIT')) throw error
+    if (isRatchetError(error, 'E_INTEGRITY_VIOLATION') || isRatchetError(error, 'E_GIT') || isRatchetError(error, 'E_GATE_INPUTS')) throw error
     if (signal?.aborted) return { state: 'aborted', candidate, detail: 'test migration validation was interrupted' }
     return { state: 'fail', candidate, detail: `test migration: ${error.message}` }
   }

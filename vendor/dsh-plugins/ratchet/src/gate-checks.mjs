@@ -121,6 +121,20 @@ export function unrunnable(cmd, detail) {
 }
 
 /**
+ * The states of setup, check and extra checks on a reference commit, as attribution needs them
+ * (section 7.2 step 8, "determinate on CB in step 3 of this attempt").
+ * @param {{ setup: object, check: object | null, extraChecks: { id: string, result: object | null }[] }} steps
+ * @returns {{ setup: string, check: string | null, extraChecks: Record<string, string> }}
+ */
+export function referenceOf(steps) {
+  return {
+    setup: steps.setup.state,
+    check: steps.check?.state ?? null,
+    extraChecks: Object.fromEntries(steps.extraChecks.filter((extra) => extra.result !== null).map((extra) => [extra.id, extra.result.state])),
+  }
+}
+
+/**
  * Run `project.setup` in a checkout.
  * @param {object} ctx
  * @param {{ cwd: string, outputFile?: string | null, signal?: AbortSignal | null }} options
@@ -149,6 +163,7 @@ async function runVerifierCheck(ctx, { task, extra, cwd, place, outputFile, sign
     if (!place.made) {
       await ctx.git.materialize({ commit: place.commit, dir: place.dir })
       place.made = true
+      ctx.gateInputs?.attach(place.dir)
       place.setup = await runSetup(ctx, { cwd: place.dir, outputFile: outputFile('heldout-setup'), signal })
     }
     const { setup } = place
@@ -170,6 +185,7 @@ async function runVerifierCheck(ctx, { task, extra, cwd, place, outputFile, sign
 function runHeldout(ctx, { task, extra, dir, run }) {
   const heldout = writeHeldoutFiles({ sourceDir: ctx.paths.heldoutCheckDir(task.id, extra.id), dir })
   if (!heldout.ok) return { ...unrunnable(extra.cmd, HELDOUT_UNWRITABLE), problem: heldout.problem }
+  ctx.gateInputs?.protectHeldout(dir, heldout.written)
   return run(dir)
 }
 

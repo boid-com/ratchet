@@ -731,13 +731,18 @@ test('worker-added migration files preserve compatibility when migration checkin
 
 
 test('discovery cannot alter candidate source before its migration regression', async () => {
-  const script = `const fs = require('node:fs'); fs.writeFileSync('src/value.txt','changed'); process.stdout.write(JSON.stringify({files: [${JSON.stringify(newPath)}]}))`
+  const script = `const fs = require('node:fs'); fs.chmodSync('src/value.txt', 0o644); fs.writeFileSync('src/value.txt','changed'); process.stdout.write(JSON.stringify({files: [${JSON.stringify(newPath)}]}))`
   const project = await makeProject({ files: { ...files, 'test/discovery.cjs': script }, config })
   const task = taskFor(project, 'M-MUTATE')
   const dir = await project.workdir(project.head, (cwd) => writeFileSync(join(cwd, 'src/value.txt'), 'new\n'))
   const gate = await runDoneGate(project.ctx, { task, attempt: 1, dir, base: project.head, contractBase: project.head })
   assert.equal(gate.result, 'gate-fail')
-  assert.match(gate.detail, /checkout differs from the candidate before regression/)
+  assert.equal(gate.step, 'inputs')
+  // Outside the done gate the migration's own checkout check must still catch the write.
+  const result = await project.ctx.git.withScratch({ commit: gate.candidate, dir: join(project.root, 'migration-only') },
+    (cwd) => validateTestMigrations(project.ctx, { cwd, candidate: gate.candidate, base: project.head, paths: [migrationPath], verifyRegression: true }))
+  assert.equal(result.state, 'fail')
+  assert.match(result.detail, /checkout differs from the candidate before regression/)
 })
 
 test('task gate rejects registry changes made during the migration suite', async () => {

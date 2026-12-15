@@ -18,7 +18,15 @@ Use a protected check file or a contract branch that adds the check. Protect set
 
 Ratchet prepares work separately from the main branch, collects the candidate and evaluates it against the task contract. A protected path cannot quietly become the worker's new definition of success. A scope limit bounds the intended change. Neither mechanism is an operating-system sandbox.
 
-Review the attempt's check output and the recorded commit. A receipt describes that candidate. New work on top may need new checks. When independent verification is enabled, a verifier can suggest a counterexample. Ratchet reruns the probe before relying on it.
+If a second task lands first, Git may move your change along with a renamed file. Ratchet checks the merged paths against the task scope, forbidden paths and the checks protected on the new tip. Approved contract files must match their pinned versions. If a path falls outside the rules, integration stops before setup runs. Review the new tip and update the task if its scope really needs to change.
+
+### Where checks can write
+
+Keep tracked files and hidden checks unchanged. Ratchet makes them read-only in the candidate checkout and verifies their contents and file metadata around each command. A change, deletion or replacement stops the gate at `inputs`. A passing receipt applies to the recorded tree.
+
+For example, a compiler can write to an untracked `dist/` directory. Each candidate checkout also gets a temporary `$RATCHET_ARTIFACTS` directory. Setup and checks in that checkout share it. A hidden check or a fresh retry gets its own copy and output directory. Ratchet removes these directories when evaluation ends. For scripts that also run outside a candidate gate, use a fallback such as `${RATCHET_ARTIFACTS:-dist}`.
+
+Build outputs and installed dependencies are outside the receipt. Run commands you trust in an isolated environment. Review the attempt's output and recorded commit. When independent verification is enabled, a verifier can suggest a counterexample. Ratchet reruns the probe before relying on it.
 
 ## Different jobs need different proof
 

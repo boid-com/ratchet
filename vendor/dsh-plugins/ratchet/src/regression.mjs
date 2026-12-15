@@ -65,12 +65,16 @@ export async function runStep(ctx, { cmd, timeoutSec, cwd, outputFile = null, en
   if (!hasCommand(cmd)) return { configured: false, state: 'skipped' }
   const policy = Object.hasOwn(ctx.config.checks ?? {}, cmd) ? ctx.config.checks[cmd] : null
   const collector = policy ? evidenceCollector(policy, { cwd }) : null
-  const source = policy ? await runArgv({ argv: ['git', 'rev-parse', 'HEAD^{tree}'], cwd, timeoutSec: 5, env: ctx.env }) : null
+  const inputs = ctx.gateInputs?.verify(cwd)
+  const source = policy && !inputs ? await runArgv({ argv: ['git', 'rev-parse', 'HEAD^{tree}'], cwd, timeoutSec: 5, env: ctx.env }) : null
+  const sourceTree = inputs ? inputs.tree : (source?.state === 'pass' ? source.stdout.trim() : null)
+  const checkEnv = inputs ? { ...env, RATCHET_ARTIFACTS: inputs.artifacts } : env
   const result = await runProjectCommand(ctx, { cmd, cwd, timeoutSec, outputFile,
-    env: collector ? { ...env, RATCHET_CHECK_RUN_ID: collector.runId, RATCHET_SOURCE_TREE: source?.state === 'pass' ? source.stdout.trim() : '' } : env, signal,
+    env: collector ? { ...checkEnv, RATCHET_CHECK_RUN_ID: collector.runId, RATCHET_SOURCE_TREE: sourceTree ?? '' } : checkEnv, signal,
     argv: policy?.argv ?? null, onData: collector?.feed ?? null })
+  if (inputs) ctx.gateInputs.verify(cwd, { bytes: true })
   const graded = collector ? collector.finish(result) : result
-  if (graded.evidence) graded.evidence.sourceTree = source?.state === 'pass' ? source.stdout.trim() : null
+  if (graded.evidence) graded.evidence.sourceTree = sourceTree
   return { ...graded, configured: true }
 }
 

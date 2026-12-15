@@ -7,7 +7,7 @@ import { after, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -455,6 +455,25 @@ describe('bin/protection-check.mjs', () => {
     assert.equal(result.status, EXIT.PASS, result.stdout + result.stderr)
     assert.match(result.stdout, /the tests notice the planted bug/)
     assert.equal(readFileSync(join(dir, 'src/calc.mjs'), 'utf8'), SOURCE, 'the file is put back')
+  })
+
+  test('gate trials keep the read-only candidate intact and discard both copies', () => {
+    const { dir, spec } = checkout()
+    const file = join(dir, 'src/calc.mjs')
+    const artifacts = mkdtempSync(join(tmpdir(), 'ratchet-output-'))
+    scratch.push(artifacts)
+    chmodSync(file, 0o444)
+    const before = statSync(file, { bigint: true })
+    for (const [testName, expected] of [['strong', EXIT.PASS], ['weak', EXIT.FAIL]]) {
+      const args = ['caught', '--spec', encodeSpec(spec(`node test/${testName}.test.mjs`))]
+      const result = spawnSync(process.execPath, [BIN, ...args], {
+        cwd: dir, encoding: 'utf8', env: { ...process.env, RATCHET_ARTIFACTS: artifacts },
+      })
+      assert.equal(result.status, expected, result.stdout + result.stderr)
+      assert.equal(readFileSync(file, 'utf8'), SOURCE)
+      assert.equal(statSync(file, { bigint: true }).ctimeNs, before.ctimeNs)
+      assert.deepEqual(readdirSync(artifacts), [])
+    }
   })
 
   test('fails with a violation line when the tests pass with the bug planted', () => {

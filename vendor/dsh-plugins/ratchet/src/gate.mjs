@@ -22,7 +22,7 @@
  * 8. attribution of a step that did not pass;
  * 9. the receipt, `gate.json`, written for every run and sealed.
  *
- * `regateReplayed` runs the symlink check of step 3 and steps 4 to 9 for a candidate that was replayed
+ * `regateReplayed` checks the merged delta and runs steps 4 to 9 for a candidate that was replayed
  * onto a newer integration tip and writes `gate-replay.json`.
  *
  * Feedback for a verifier-origin check carries the acceptance statement it tests and its
@@ -34,13 +34,15 @@
  * candidate is the result `infra` with cause `git`.
  */
 import { readFileSync } from 'node:fs'
+import { buildContractBase } from './contract.mjs'
+import { gateInputs } from './gate-inputs.mjs'
 import { withActivity } from './activity.mjs'
 import { discoveryScopeProblems, discoveryTaskProblems } from './discovery.mjs'
 import { RatchetError, isRatchetError } from './errors.mjs'
 import { commandHash, flakyOn, openFlaky, recordFlaky } from './flaky.mjs'
 import { ensureDir, readJsonIfExists, removeRecursive, writeAtomic } from './fsx.mjs'
 import { heldoutPaths, hideHeldoutNames, runChecks, runSetup, unrunnable } from './gate-checks.mjs'
-import { MODE_GITLINK, MODE_SYMLINK, escapingLinks, inScope, scopeViolations } from './gate-scope.mjs'
+import { MODE_GITLINK, MODE_SYMLINK, inScope, scopeViolations } from './gate-scope.mjs'
 import { matchAny } from './globs.mjs'
 import { DEFAULT_EXCLUDE } from './health.mjs'
 import { effectiveProtected, loadTasks, wipRef } from './ledger.mjs'
@@ -58,7 +60,7 @@ import { REGRESSION_SUITE, testId } from './test-ids.mjs'
 import { migrationCandidatePaths, validateTestMigrations } from './test-migration.mjs'
 import { checkOutcome, recordRun, suiteOutcomes } from './test-runs.mjs'
 
-export { HIDDEN_FILE, heldoutPaths, hideHeldoutNames, runChecks, runSetup, writeHeldoutFiles } from './gate-checks.mjs'
+export { HIDDEN_FILE, heldoutPaths, hideHeldoutNames, referenceOf, runChecks, runSetup, writeHeldoutFiles } from './gate-checks.mjs'
 export { MAX_LINK_HOPS, symlinkEscapes } from './gate-scope.mjs'
 
 /** The most git-ignored paths a receipt lists (section 7.2 step 1). */
@@ -85,20 +87,6 @@ const MAX_NAMED_PATHS = 20
  */
 export async function listIgnoredPaths(ctx, { dir, base }) {
   return ctx.git.listIgnored({ dir, base })
-}
-
-/**
- * The states of setup, check and extra checks on a reference commit, as attribution needs them
- * (section 7.2 step 8, "determinate on CB in step 3 of this attempt").
- * @param {{ setup: object, check: object | null, extraChecks: { id: string, result: object | null }[] }} steps
- * @returns {{ setup: string, check: string | null, extraChecks: Record<string, string> }}
- */
-export function referenceOf(steps) {
-  return {
-    setup: steps.setup.state,
-    check: steps.check?.state ?? null,
-    extraChecks: Object.fromEntries(steps.extraChecks.filter((extra) => extra.result !== null).map((extra) => [extra.id, extra.result.state])),
-  }
 }
 
 /**
@@ -354,12 +342,14 @@ async function checkCandidate(ctx, run, { candidate, baselineCommit, reference, 
     // The rerun in a fresh copy of the candidate, set up anew: a check that only passes warm is not flaky.
     rerunIn: (check) =>
       ctx.git.withScratch({ commit: candidate, dir: ctx.paths.scratch({ taskId: task.id, attempt, purpose: run.replay ? 'regate-rerun' : 'gate-rerun' }) }, async (copy) => {
+        ctx.gateInputs.attach(copy)
         const setup = await runSetup(ctx, { cwd: copy, outputFile: evidence('setup-rerun'), signal })
         if (setup.state === 'skipped' || setup.state === 'pass') return check(copy)
         return { ...setup, state: setup.aborted === true ? setup.state : 'undetermined', detail: `the rerun's setup did not pass: ${setup.detail}` }
       }),
   }
   await ctx.git.withScratch({ commit: candidate, dir: scratch }, async (cwd) => {
+    ctx.gateInputs.attach(cwd)
     steps.setup = await doing('setup', 'preparing a clean copy to test', () => runSetup(ctx, { cwd, outputFile: evidence('setup'), signal }))
     if (steps.setup.state !== 'skipped' && steps.setup.state !== 'pass') return
     const migrationPaths = await migrationCandidatePaths(ctx, { base: baselineCommit, candidate, contractPaths: task.contract?.files ?? [] })
@@ -437,6 +427,7 @@ async function checkCandidate(ctx, run, { candidate, baselineCommit, reference, 
         signal,
       }))
     }
+    ctx.gateInputs.verify(cwd)
   })
   recordGateRuns(ctx, { task, attempt, candidate, steps })
   run.testMs = gateTestMs(steps)
@@ -605,6 +596,71 @@ async function setWipRef(ctx, ref, commit) {
   throw new RatchetError('E_GIT_REF_MOVED', `${ref} keeps changing under the gate`, { ref })
 }
 
+/** Test stewards can edit their assigned tests. A replacement of a protected parent counts too. */
+function protectedChanges(task, snapshotChanges, protectedSet) {
+  const added = new Set(snapshotChanges.filter((change) => change.status === 'A').map((change) => change.path))
+  const mayWrite = writableProtected(task, (path) => !added.has(path))
+  const tampered = new Set(snapshotChanges.filter((change) => protectedSet.matches(change.path) && !mayWrite(change.path)).map((change) => change.path))
+  const removedProtected = snapshotChanges.filter((change) => change.status === 'D' && tampered.has(change.path)).map((change) => change.path)
+  for (const change of snapshotChanges) {
+    // A file or link of the candidate that sits where a protected path of the contract base had a directory.
+    if (change.status !== 'D' && removedProtected.some((path) => path.startsWith(`${change.path}/`))) tampered.add(change.path)
+  }
+  return tampered
+}
+
+/** Compare the exact tree under review with the current tip plus the approved contract files.
+ * diffTree disables rename detection, so both ends of a move and every new copy are checked.
+ */
+async function validateDelta(ctx, run, { base, candidate, protectedSet }) {
+  const { task, attempt, receipt } = run
+  const { limits } = ctx.config
+  const changes = await ctx.git.diffTree(base, candidate)
+  const stat = await ctx.git.numstat(base, candidate)
+  const present = changes.filter((change) => change.status !== 'D').map((change) => change.path)
+  const entries = present.length ? await ctx.git.listTree(candidate, { paths: present }) : []
+  const bytes = entries.reduce((sum, entry) => sum + (entry.size ?? 0), 0)
+  receipt.changed = { files: changes.length, lines: stat.added + stat.deleted, bytes }
+  if (!run.replay) writeAtomic(ctx.paths.evidence(task.id, attempt, 'diff.patch'), (await ctx.git.diffPatch(base, candidate)).patch)
+  const violations = await scopeViolations(ctx, { task, base, candidate, changes, protectedSet })
+  if (run.replay) {
+    const outside = discoveryScopeProblems(ctx, task, changes.map((change) => change.path))
+    if (outside.length) {
+      return finishGate(ctx, run, 'scope-violation', { step: 'element', detail: 'outside the approved element scope', feedback: 'Keep work inside the approved element scope.' })
+    }
+    for (const path of protectedChanges(task, changes, protectedSet)) {
+      violations.push({ path, why: 'a protected path' })
+    }
+  }
+  if (violations.length > 0) {
+    const feedback = `scope-violation: the attempt changed paths it may not change: ${namePaths(violations.map((violation) => `${violation.path} (${violation.why})`))}.`
+    return finishGate(ctx, run, 'scope-violation', { step: 'scope', feedback, detail: feedback })
+  }
+  if (changes.length > limits.maxChangedFiles || receipt.changed.lines > limits.maxChangedLines) {
+    const feedback = `too-large: the change touches ${changes.length} files (limit ${limits.maxChangedFiles}) and ${receipt.changed.lines} added plus deleted lines (limit ${limits.maxChangedLines}).`
+    return finishGate(ctx, run, 'too-large', { step: 'size', feedback, detail: feedback })
+  }
+  if (bytes > limits.maxChangedBytes || entries.some((entry) => entry.size > limits.maxFileBytes)) {
+    const feedback = 'too-large: the candidate exceeds the total or per-file byte limit.'
+    return finishGate(ctx, run, 'too-large', { step: 'size', feedback, detail: feedback })
+  }
+  return null
+}
+
+/** The input guard is private to this evaluation. Baselines and other concurrent gates use their own copies. */
+async function evaluateCandidate(ctx, run, options) {
+  const inputs = await gateInputs(ctx, run.receipt.tree)
+  try {
+    const checks = await checkCandidate({ ...ctx, gateInputs: inputs }, run, options)
+    return concludeChecks(ctx, run, checks)
+  } catch (error) {
+    if (!isRatchetError(error, 'E_GATE_INPUTS')) throw error
+    return finishGate(ctx, run, 'gate-fail', { step: 'inputs', feedback: error.message, detail: error.message })
+  } finally {
+    inputs.cleanup()
+  }
+}
+
 /**
  * The done gate (section 7.2). Run it on the worker's directory after the run, however the run ended.
  *
@@ -683,16 +739,7 @@ export async function runDoneGate(ctx, { task, attempt, dir, base, contractBase,
     const snapshotChanges = await ctx.git.diffTree(contractBase, snapshot.commit)
     const outsideElement = discoveryScopeProblems(ctx, task, snapshotChanges.flatMap((c) => [c.path, ...(c.oldPath ? [c.oldPath] : [])]))
     if (outsideElement.length) return finishGate(ctx, run, 'scope-violation', { step: 'element', detail: 'outside the approved element: ' + outsideElement.join(', '), feedback: 'Keep work inside the approved element scope.' })
-    // QUALITY.md Q2: a test steward may change the protected files it was given to rewrite and add files
-    // inside its scope; every other protected path is restored as for any worker.
-    const added = new Set(snapshotChanges.filter((change) => change.status === 'A').map((change) => change.path))
-    const mayWrite = writableProtected(task, (path) => !added.has(path))
-    const tampered = new Set(snapshotChanges.filter((change) => protectedSet.matches(change.path) && !mayWrite(change.path)).map((change) => change.path))
-    const removedProtected = snapshotChanges.filter((change) => change.status === 'D' && tampered.has(change.path)).map((change) => change.path)
-    for (const change of snapshotChanges) {
-      // A file or link of the candidate that sits where a protected path of the contract base had a directory.
-      if (change.status !== 'D' && removedProtected.some((path) => path.startsWith(`${change.path}/`))) tampered.add(change.path)
-    }
+    const tampered = protectedChanges(task, snapshotChanges, protectedSet)
     let candidate = snapshot.commit
     if (tampered.size > 0) {
       receipt.tamper = [...tampered].sort()
@@ -755,25 +802,9 @@ export async function runDoneGate(ctx, { task, attempt, dir, base, contractBase,
       }
     }
 
-    // Step 3: scope and size of the change.
-    const changes = await ctx.git.diffTree(contractBase, candidate)
-    const stat = await ctx.git.numstat(contractBase, candidate)
-    const present = changes.filter((change) => change.status !== 'D').map((change) => change.path)
-    const bytes = present.length === 0 ? 0 : (await ctx.git.listTree(candidate, { paths: present })).reduce((sum, entry) => sum + (entry.size ?? 0), 0)
-    receipt.changed = { files: changes.length, lines: stat.added + stat.deleted, bytes }
-    writeAtomic(ctx.paths.evidence(task.id, attempt, 'diff.patch'), (await ctx.git.diffPatch(contractBase, candidate)).patch)
-    const violations = await scopeViolations(ctx, { task, base: contractBase, candidate, changes, protectedSet })
-    if (violations.length > 0) {
-      const feedback = `scope-violation: the attempt changed paths it may not change: ${namePaths(violations.map((violation) => `${violation.path} (${violation.why})`))}.`
-      return finishGate(ctx, run, 'scope-violation', { step: 'scope', feedback, detail: feedback })
-    }
-    if (changes.length > limits.maxChangedFiles || receipt.changed.lines > limits.maxChangedLines) {
-      const feedback = `too-large: the change touches ${changes.length} files (limit ${limits.maxChangedFiles}) and ${receipt.changed.lines} added plus deleted lines (limit ${limits.maxChangedLines}).`
-      return finishGate(ctx, run, 'too-large', { step: 'size', feedback, detail: feedback })
-    }
-
-    // Steps 4 to 9.
-    return concludeChecks(ctx, run, await checkCandidate(ctx, run, { candidate, baselineCommit: base, reference, state, signal }))
+    const refusal = await validateDelta(ctx, run, { base: contractBase, candidate, protectedSet })
+    if (refusal) return refusal
+    return await evaluateCandidate(ctx, run, { candidate, baselineCommit: base, reference, state, signal })
   } catch (error) {
     if (!isRatchetError(error, 'E_GIT')) throw error
     return finishGate(ctx, run, 'infra', { cause: 'git', step: 'git', detail: error.message })
@@ -785,10 +816,8 @@ export async function runDoneGate(ctx, { task, attempt, dir, base, contractBase,
  * done gate on `candidate` against the baseline of `base`, with the receipt written to
  * `gate-replay.json` and the command output to `replay-*.out`.
  *
- * The symlink check of step 3 runs first, against `base`: a link of the change that stayed inside on the
- * old tip can lead out of the repository through a link the new tip brought (`scope-violation`, which
- * integration treats as any other failed re-gate). The rest of step 3 depends only on the changed paths,
- * which replaying does not change.
+ * A merge can move edits to different paths. Reconstruct the approved contract on the new tip and
+ * check the actual result before running any project command. Never repair a replay in place.
  *
  * @param {object} ctx
  * @param {object} options
@@ -800,7 +829,7 @@ export async function runDoneGate(ctx, { task, attempt, dir, base, contractBase,
  * @param {object | null} [options.state]
  * @param {AbortSignal | null} [options.signal]
  * @returns {Promise<object>} as `runDoneGate`; `result` is `pass`, `gate-fail`, `verify-fail`, `scope-violation`,
- *   `infra` or `aborted`
+ *   `too-large`, `infra` or `aborted`
  */
 export async function regateReplayed(ctx, { task, attempt, candidate, base, reference = null, state = null, signal = null }) {
   const run = { task, attempt, replay: true, flags: [], snapshot: null, receipt: blankReceipt({ task, attempt, base, startedAt: ctx.clock.iso(), replay: true }) }
@@ -810,19 +839,14 @@ export async function regateReplayed(ctx, { task, attempt, candidate, base, refe
     if (alignment.length) return finishGate(ctx, run, 'scope-violation', { step: 'mission', feedback: alignment.join('; '), detail: alignment.join('; ') })
     receipt.candidate = candidate
     receipt.tree = await ctx.git.treeOf(candidate)
-    const changes = await ctx.git.diffTree(base, candidate)
-    if (discoveryScopeProblems(ctx, task, changes.flatMap((c) => [c.path, ...(c.oldPath ? [c.oldPath] : [])])).length) return finishGate(ctx, run, 'scope-violation', { step: 'element', detail: 'outside the approved element scope', feedback: 'Keep work inside the approved element scope.' })
-    const stat = await ctx.git.numstat(base, candidate)
-    const present = changes.filter((change) => change.status !== 'D').map((change) => change.path)
-    const bytes = present.length === 0 ? 0 : (await ctx.git.listTree(candidate, { paths: present })).reduce((sum, entry) => sum + (entry.size ?? 0), 0)
-    receipt.changed = { files: changes.length, lines: stat.added + stat.deleted, bytes }
-    const escaping = await escapingLinks(ctx, { base, candidate, changes })
-    if (escaping.length > 0) {
-      const named = escaping.map((path) => `${path} (a symbolic link that points outside the repository)`)
-      const feedback = `scope-violation: on top of the newer work the change has paths it may not have: ${namePaths(named)}.`
-      return finishGate(ctx, run, 'scope-violation', { step: 'scope', feedback, detail: feedback })
+    const contract = await buildContractBase(ctx, { task, base })
+    if (contract.conflict) {
+      return finishGate(ctx, run, 'scope-violation', { step: 'scope', feedback: contract.detail, detail: contract.detail })
     }
-    return concludeChecks(ctx, run, await checkCandidate(ctx, run, { candidate, baselineCommit: base, reference, state, signal }))
+    const protectedSet = await effectiveProtected(ctx, task, { base })
+    const refusal = await validateDelta(ctx, run, { base: contract.commit, candidate, protectedSet })
+    if (refusal) return refusal
+    return await evaluateCandidate(ctx, run, { candidate, baselineCommit: base, reference, state, signal })
   } catch (error) {
     if (!isRatchetError(error, 'E_GIT')) throw error
     return finishGate(ctx, run, 'infra', { cause: 'git', step: 'git', detail: error.message })

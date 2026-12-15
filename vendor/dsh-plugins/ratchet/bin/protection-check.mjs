@@ -37,10 +37,11 @@
  */
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { constants, cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { writeAtomic } from '../src/fsx.mjs'
 import { applyMutant, describeMutant, loadControlSeconds, nullMutant, plantedTimeoutSec } from '../src/mutate.mjs'
 import { decodeSpec } from '../src/mutantspec.mjs'
 
@@ -154,7 +155,8 @@ export function healLeftover(file) {
 export async function caught({ cwd, spec, run = runShell, say = (line) => console.log(line) }) {
   const { mutant, cmd, repeat, timeoutSec } = spec
   const file = resolve(cwd, mutant.path)
-  healLeftover(file)
+  const artifacts = process.env.RATCHET_ARTIFACTS
+  if (!artifacts) healLeftover(file)
   let bytes
   try {
     bytes = readFileSync(file)
@@ -204,6 +206,21 @@ export async function caught({ cwd, spec, run = runShell, say = (line) => consol
   for (const signal of signals) process.on(signal, onSignal)
   /** Plant a text, run the tests once within the planted limit, put the file back. */
   const runPlanted = async (text, limitSec, output) => {
+    // A gate owns the original checkout and checks its identity after this process exits. Give the
+    // null control and the actual trial separate copies of the prepared project, including setup
+    // outputs. A killed trial can leave only disposable artifacts, never a changed candidate.
+    if (artifacts) {
+      const trial = realpathSync(mkdtempSync(join(artifacts, 'trial-')))
+      try {
+        cpSync(cwd, trial, { recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE })
+        const target = resolve(trial, mutant.path)
+        if (realpathSync(target) !== target || !statSync(target).isFile()) return 'undetermined'
+        writeAtomic(target, text, { mode: statSync(target).mode & 0o555 })
+        return await run(cmd, { cwd: trial, timeoutSec: limitSec, output })
+      } finally {
+        rmSync(trial, { recursive: true, force: true })
+      }
+    }
     try {
       plant(text)
       return await run(cmd, { cwd, timeoutSec: limitSec, output })
