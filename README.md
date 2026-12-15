@@ -109,10 +109,10 @@ In **Review**, open a result and inspect **Change**. If you batch the regression
 
 ## Run your own project
 
-> [!WARNING]
-> Ratchet is **alpha software**. Agents and checks can execute commands with your permissions. Start with a disposable clone of trusted code and a restricted account. A Git checkout isn’t a security sandbox. A bare `init` delegates routine project decisions. Choose `--authorization human` for the first walkthrough and [review the limits](docs/safety.md). Real agents can incur charges.
+> [!NOTE]
+> Ratchet is in alpha. AI can make mistakes, so review changes before you merge them.
 
-Follow [First project](docs/first-project.md) for the first attended cycle. Then [plan a longer run](docs/long-runs.md) and practice stopping it. A weak check can miss a broken feature. Spend time on that check before you spend money on more attempts.
+Follow the [first project guide](docs/first-project.md) to watch one task run. Then [plan a longer run](docs/long-runs.md). The handbook covers [permissions and limits](docs/safety.md).
 
 - **Operating Ratchet** · [Schedule and recover](docs/operations.md), [configure agents](docs/agents.md) or [troubleshoot a run](docs/troubleshooting.md).
 - **Building an integration** · [Trace a task](docs/trace.md), [read the CLI reference](docs/cli.md) or [automate the supervisor](docs/automation.md).
