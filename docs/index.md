@@ -21,10 +21,10 @@ npm run demo
 
 Open the local address printed in your terminal. The port changes between runs. Keep the terminal open. The demo uses a temporary checkout and a separate local database.
 
-1. Find **Show an empty basket** under recent results. Its check has already passed.
-2. Watch **Keep quantities on refresh**. While it runs, open **Guide worker** and ask the worker to cover a negative count.
-3. Find **Add a checkout button** under **Up next**. Open **Edit** before it starts. Try changing the title.
-4. Open **Review** and inspect what changed. The scripted worker records messages but cannot reason about them.
+1. Start with **Up next**. Choose **Edit** beside **Add a checkout button** and change the title. You have about 30 seconds before that job starts.
+2. Find **Show an empty basket** under **Recently finished**. Its check has already passed.
+3. Choose **Guide worker** on the active task. Try sending a note about a case the worker should check. The script records messages but cannot reason about them.
+4. Open **Review**, choose a result, follow **open the task**, then choose **Change** to inspect the diff.
 
 If the jobs finish before you try an action, stop the demo with Ctrl+C and run it again. It cleans up when stopped and closes automatically after 30 minutes. Save anything you want to keep outside the demo.
 

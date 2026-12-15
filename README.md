@@ -8,7 +8,7 @@
 
 A coding agent says it fixed a bug. How do you know?
 
-Ratchet runs a check that exposes the bug, lets the agent work in a separate copy of your code, then runs the check again. You can watch the work, send a correction, and review the change before it reaches your main branch.
+Ratchet runs a check that exposes the bug, lets the agent work in a separate copy of your code, then runs the check again. You can watch the work, send a correction, and review the change before deciding whether to merge it into your main branch.
 
 [![Play the walkthrough. Ratchet takes a shopping basket from a failing check to a reviewed fix.](docs/assets/watch.svg)](https://boid-com.github.io/ratchet/walkthrough.html)
 
@@ -70,7 +70,7 @@ Try changing the title of **Add a checkout button** under **Up next**. Then open
 | Your question | Where to look |
 | --- | --- |
 | What is happening right now? | **Now** shows the active task and the latest step. |
-| What did the worker change? | **Review** opens the result, evidence and diff. |
+| What did the worker change? | Go to **Review** → **open the task** → **Change** for the diff. |
 | What's next? | **Work** shows the queue, dependencies and priorities. |
 | How do I change direction? | **Guide worker** adds a note to one task. **Steer** changes the broader goal. |
 

@@ -12,7 +12,7 @@ The time shown for an attempt measures elapsed time against its budget. It does 
 
 ## What changed?
 
-Use **Recently finished** for the latest outcomes. Open **Review** to see changes, check results and available evidence. Review the actual diff, especially protected files, before choosing a release.
+Use **Recently finished** for the latest outcomes. In **Review**, choose a result, follow **open the task**, then choose **Change** to read the diff. You can also open the task title from **Recently finished**. Inspect the checks and changed files before choosing a release.
 
 An accepted task and a fully tested integration branch are different facts. A project with batched regression checks may still be waiting for its next full suite. [Checks and evidence](checks.md) explains the distinction.
 
@@ -30,7 +30,9 @@ Use **Edit** on a waiting task to clarify the goal, acceptance criteria or prior
 | Change upcoming work | Edit the pending task in **Work** or **Up next**. | Reopen it and check its saved fields. |
 | Flag an unwanted result | Leave focused feedback on the result in **Review**. | Follow the feedback record to see where it went. |
 | Change a project-wide instruction | Open **Steer** and review the current goal or standing guidance. | Verify the saved revision and whether approval is needed. |
-| Stop new work | Pause the run and give a reason. | Check the header. A worker may still be finishing. |
+| Stop new work | Choose **Pause** on **Now**. | Check the header. A worker may still be finishing. |
+
+**Pause** stops new work. **Stop the run** is the stronger action and requests a reason.
 
 A message being saved only confirms that Ratchet received it. A runner that supports live guidance can pick it up during an attempt. Otherwise it may appear in the next brief. Delivery is still separate from proof that the fix works.
 
