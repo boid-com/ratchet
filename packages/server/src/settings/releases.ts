@@ -10,6 +10,7 @@
  * A release directory is `…/ratchet-releases/<40-hex commit>/`; nothing inside names its commit, so the
  * commit is read from the path. Pure, apart from what the caller reads.
  */
+import { join } from 'node:path'
 import type { ReleaseMismatch, ReleaseRef } from '@ratchet-ui/shared'
 
 const COMMIT_IN_PATH = /(?:^|\/)([0-9a-f]{40})(?:\/|$)/
@@ -60,7 +61,9 @@ export function releaseRefs(inputs: ReleaseInputs): ReleaseRef[] {
     role,
     path,
     commit: commitOf(path),
-    vendored: path !== null && path === inputs.vendored,
+    // The worker path is a plugins directory. Compare its sibling CLI with the one bundled here.
+    vendored:
+      path !== null && (role === 'worker-plugin' ? join(path, 'ratchet/bin/ratchet.mjs') : path) === inputs.vendored,
   })
   return [
     ref('schedule', inputs.schedule),

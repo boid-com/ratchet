@@ -16,16 +16,23 @@ test('SET-4 a sandbox: Settings offers no schedule controls and says why; the qu
   sandbox,
   request,
 }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
   const s = await sandbox()
   const id = await addProject(request, ui, { repo: s.repo, mode: 'operate' })
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(`${ui.url}/p/${id}/settings`)
+  await expect(page.getByTestId('release-commands')).toContainText('this checkout')
   const panel = page.getByTestId('schedule')
   await expect(page.getByTestId('schedule-sandbox')).toContainText('never by a timer')
   await expect(panel.getByTestId('schedule-start-press')).toHaveCount(0)
   await expect(panel.getByTestId('schedule-stop-press')).toHaveCount(0)
   await expect(panel.getByTestId('schedule-interval')).toHaveCount(0)
   await shoot(page, 'schedule', 'sandbox')
+  expect(errors).toEqual([])
   const axe = await new AxeBuilder({ page }).include('[data-testid="schedule"]').analyze()
   expect(axe.violations).toEqual([])
 

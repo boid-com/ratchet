@@ -14,6 +14,10 @@ npm start -- --host 127.0.0.1 --require-login
 
 The server reads TypeScript via Node's type stripping. Keep server syntax compatible with that runtime. For an isolated example, use `npm run demo` instead of registering a real project. `npm run trace` runs the supervisor end to end without a browser. Its [test](../tools/test/trace.test.ts) fails if the run described in the README and the [Detailed explainer](detailed.md) stops being true.
 
+## Update a checkout
+
+Run `npm run verify` before pushing to `main`. On each machine, run `git pull --ff-only origin main` from a clean `main` checkout when you want the update. A scheduled supervisor reads the new code on its next cycle. If you run the web workspace, refresh dependencies with `npm ci` when the lockfile changes, rebuild with `npm run build` and restart the UI server.
+
 ## Check a change
 
 Install the matching Chromium binary first. Some server tests also use browser capture.

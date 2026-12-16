@@ -76,7 +76,7 @@
       if (ref.role === 'commands') return 'nothing: this project is observed only'
       return 'no plugin release (workers do not run through DSH)'
     }
-    if (ref.vendored) return 'the copy in this repository (release da327fb with Ratchet UI’s changes)'
+    if (ref.vendored) return 'this checkout'
     if (ref.commit !== null) return `release ${ref.commit.slice(0, 7)}`
     return 'a Ratchet whose release cannot be told from its path'
   }

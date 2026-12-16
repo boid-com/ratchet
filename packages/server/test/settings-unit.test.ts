@@ -225,6 +225,19 @@ describe('releases (WP G2.3, SET-3)', () => {
     expect(releaseMismatches(refs)).toEqual(['registered', 'worker-plugin'])
   })
 
+  it('recognizes the worker plugin in the same checkout and still flags a different checkout', () => {
+    const refs = (root: string) =>
+      releaseRefs({
+        schedule: vendored,
+        commands: vendored,
+        unused: null,
+        vendored,
+        overlay: `      name: "${root}/vendor/dsh-plugins/ratchet-gate/index.js"`,
+      })
+    expect(releaseMismatches(refs('/repo'))).toEqual([])
+    expect(releaseMismatches(refs('/other'))).toEqual(['worker-plugin'])
+  })
+
   it('flags nothing when they agree, when there is no schedule, or a commit is unknown', () => {
     const same = `/home/operator/apps/ratchet-releases/${DA327}`
     const agree = releaseRefs({
